@@ -61,6 +61,16 @@ class AppPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_PERMISSIONS_ASKED, false)
         set(value) = prefs.edit { putBoolean(KEY_PERMISSIONS_ASKED, value) }
 
+    /**
+     * Mesh map-sharing master switch (v1.2). Default ON but silent:
+     * announce / fetch / serve of map packs over the Wi-Fi mesh only.
+     * One tap here stops ALL mesh map traffic — nothing big ever moves
+     * without this being on.
+     */
+    var meshMapSharingEnabled: Boolean
+        get() = prefs.getBoolean(KEY_MESH_MAP_SHARING, true)
+        set(value) = prefs.edit { putBoolean(KEY_MESH_MAP_SHARING, value) }
+
     /** Enforces: at least one of Sound / Vibration stays ON. Returns false if refused. */
     fun setSoundEnabled(enabled: Boolean): Boolean {
         if (!enabled && !vibrationEnabled) return false
@@ -87,5 +97,6 @@ class AppPreferences(context: Context) {
         private const val KEY_DISPLAY_NAME = "display_name"
         private const val KEY_NOTIFICATIONS = "notifications"
         private const val KEY_PERMISSIONS_ASKED = "permissions_asked"
+        private const val KEY_MESH_MAP_SHARING = "mesh_map_sharing"
     }
 }

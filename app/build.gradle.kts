@@ -92,6 +92,9 @@ dependencies {
     // QR invite codes
     implementation("com.google.zxing:core:3.5.3")
 
+    // Offline maps (MapLibre Native renders local MBTiles via mbtiles://)
+    implementation("org.maplibre.gl:android-sdk:13.8.0")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

@@ -31,14 +31,21 @@ class BondhuRepository(
         replyToId: String? = null,
         attachmentPath: String? = null,
         attachmentName: String? = null,
-        attachmentSize: Long = 0L
+        attachmentSize: Long = 0L,
+        /**
+         * What is actually stored (encrypted) in the body. When set, the
+         * chat-list preview still uses [plainBody], while the stored body
+         * holds structured JSON — the file manifest for media messages, or
+         * the coordinates for LOCATION messages (see MessagePayloads).
+         */
+        storedBody: String? = null
     ): Message {
         val msg = Message(
             id = UUID.randomUUID().toString(),
             chatId = chatId,
             senderId = senderId,
             senderName = senderName,
-            bodyCipher = crypto.encrypt(plainBody),
+            bodyCipher = crypto.encrypt(storedBody ?: plainBody),
             type = type.name,
             status = MessageStatus.QUEUED.name,
             replyToId = replyToId,
@@ -61,8 +68,13 @@ class BondhuRepository(
         senderName: String,
         plainBody: String,
         type: MessageType = MessageType.TEXT,
-        isGroup: Boolean = false
-    ) {
+        isGroup: Boolean = false,
+        /** Preview shown in the chat list (defaults to the body itself). */
+        previewText: String? = null,
+        attachmentPath: String? = null,
+        attachmentName: String? = null,
+        attachmentSize: Long = 0L
+    ): Message {
         if (db.chatDao().getChat(chatId) == null) {
             db.chatDao().upsert(Chat(id = chatId, name = chatName, isGroup = isGroup))
         }
@@ -74,19 +86,33 @@ class BondhuRepository(
             bodyCipher = crypto.encrypt(plainBody),
             type = type.name,
             status = MessageStatus.DELIVERED.name,
+            attachmentPath = attachmentPath,
+            attachmentName = attachmentName,
+            attachmentSize = attachmentSize,
             isOutgoing = false
         )
         db.messageDao().insert(msg)
         db.chatDao().getChat(chatId)?.let { chat ->
             db.chatDao().upsert(
                 chat.copy(
-                    lastMessagePreview = plainBody.take(80),
+                    lastMessagePreview = (previewText ?: plainBody).take(80),
                     lastMessageAt = msg.createdAt,
                     unreadCount = chat.unreadCount + 1
                 )
             )
         }
+        return msg
     }
+
+    /** Point a received media message at its downloaded local file. */
+    suspend fun setMessageAttachment(id: String, path: String) {
+        db.messageDao().getMessage(id)?.let {
+            db.messageDao().update(it.copy(attachmentPath = path))
+        }
+    }
+
+    suspend fun outgoingMediaMessages(): List<Message> =
+        db.messageDao().outgoingMediaMessages()
 
     suspend fun markMessageStatus(id: String, status: MessageStatus) {
         db.messageDao().getMessage(id)?.let {

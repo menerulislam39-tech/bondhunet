@@ -109,6 +109,36 @@
     <string name="map_range_500m">500 m</string>
     <string name="map_range_2km">2 km</string>
 
+    <!-- Offline map pack (v1.2) -->
+    <string name="map_download_prompt">No street map yet — download the Bangladesh map once, then it works fully offline.</string>
+    <string name="map_download_open_settings">Download map</string>
+    <string name="map_pack_active">Offline map: %1$s • version %2$s</string>
+    <string name="settings_map_title">Bangladesh map</string>
+    <string name="settings_map_recommended">Small file, just your area — pick one</string>
+    <string name="settings_map_big_file_note">Whole Bangladesh is a big file — take it only if you need it.</string>
+    <string name="settings_map_download">Download</string>
+    <string name="settings_map_cancel">Cancel</string>
+    <string name="map_downloading_progress">Downloading %1$d%% — %2$d/%3$d tiles</string>
+    <string name="settings_map_version">Version %1$s • %2$s</string>
+    <string name="settings_map_delete">Delete</string>
+    <string name="settings_map_mesh_toggle">Share map over mesh</string>
+    <string name="settings_map_mesh_toggle_desc">When on, friends can get the map from you — Wi-Fi only, silently, in the background. When off, no map traffic at all.</string>
+    <string name="settings_map_peer_available">A nearby phone has the map: %1$s — get it with one tap.</string>
+    <string name="settings_map_get_from_peer">Get from a nearby phone</string>
+    <string name="settings_map_dismiss">Later</string>
+    <string name="settings_map_mesh_progress">Coming from mesh: %1$d/%2$d chunks</string>
+    <string name="settings_map_failed">Download failed — try again.</string>
+    <string name="settings_map_default_note">Rajshahi district is the default map — small file, only your area. Whole Bangladesh is listed last for those who want it.</string>
+    <string name="map_focus_info">Shared location %.5f, %.5f — %s from you</string>
+    <string name="chat_share_location">Share my location</string>
+    <string name="chat_location_shared">Shared location</string>
+    <string name="chat_location_open_map">Open in map</string>
+    <string name="media_tap_to_download">Tap to download</string>
+    <string name="media_downloading">Downloading</string>
+    <string name="media_download_failed">Download failed — tap to try again</string>
+    <string name="media_file_too_large">File is too large (max 50 MB)</string>
+    <string name="media_open_file">Open</string>
+
     <!-- Friends / radar -->
     <string name="friends_title">Friends</string>
     <string name="nearby_friends">Nearby friends</string>

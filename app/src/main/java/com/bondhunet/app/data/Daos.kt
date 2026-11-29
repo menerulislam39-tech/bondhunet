@@ -51,6 +51,18 @@ interface MessageDao {
     @Query("SELECT * FROM messages WHERE status = 'QUEUED' ORDER BY createdAt ASC")
     suspend fun queuedMessages(): List<Message>
 
+    /**
+     * Outgoing media messages whose local file still exists: re-registered
+     * with the transfer service on app start / peer connect, so a photo
+     * sent earlier stays fetchable after a restart.
+     */
+    @Query(
+        "SELECT * FROM messages WHERE isOutgoing = 1 " +
+            "AND type IN ('IMAGE', 'VIDEO', 'FILE') " +
+            "AND attachmentPath IS NOT NULL ORDER BY createdAt ASC"
+    )
+    suspend fun outgoingMediaMessages(): List<Message>
+
     @Query("SELECT * FROM messages WHERE chatId = :chatId ORDER BY createdAt DESC LIMIT :limit")
     suspend fun recentMessages(chatId: String, limit: Int): List<Message>
 }

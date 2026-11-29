@@ -16,7 +16,19 @@ data class Chat(
     val isMuted: Boolean = false
 )
 
-enum class MessageType { TEXT, IMAGE, VIDEO, FILE, VOICE, SYSTEM }
+enum class MessageType {
+    TEXT, IMAGE, VIDEO, FILE, VOICE, SYSTEM, LOCATION;
+
+    companion object {
+        /** Unknown or missing type names fall back to TEXT, never crash. */
+        fun fromName(name: String): MessageType =
+            try {
+                valueOf(name)
+            } catch (_: Exception) {
+                TEXT
+            }
+    }
+}
 enum class MessageStatus { QUEUED, SENT, DELIVERED, READ }
 
 /**

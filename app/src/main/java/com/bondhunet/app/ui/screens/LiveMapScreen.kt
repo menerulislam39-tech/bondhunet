@@ -23,9 +23,11 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,40 +38,73 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.bondhunet.app.BondhuNetApp
 import com.bondhunet.app.R
 import com.bondhunet.app.data.LocationPoint
+import com.bondhunet.app.data.MapPack
+import com.bondhunet.app.data.MapPackManager
+import com.bondhunet.app.data.Member
 import com.bondhunet.app.location.GeoMath
+import com.bondhunet.app.location.GpsFix
 import com.bondhunet.app.location.LocationForegroundService
 import com.bondhunet.app.network.MeshProtocol
 import com.bondhunet.app.network.MeshService
 import com.bondhunet.app.ui.components.InfoCard
+import com.bondhunet.app.ui.map.MINIMAL_STYLE_JSON
+import com.bondhunet.app.ui.map.buildMapStyle
+import com.bondhunet.app.ui.map.updateMemberMarkers
+import com.bondhunet.app.ui.map.updateOwnPosition
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import org.maplibre.android.MapLibre
+import org.maplibre.android.MapView
+import org.maplibre.android.MapLibreMap
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.style.Style
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
- * Offline group map drawn on a Compose Canvas: your position at the centre,
- * group members plotted by real bearing + distance (no street map, no
- * internet, no fake GPS). Distances, battery and last-update times are real
- * values from received LOCATION frames / Room.
+ * Live map (v1.2): a real offline street map when a map pack is present
+ * (MapLibre rendering the local MBTiles pack), with the honest canvas
+ * radar as the fallback when there is no pack yet — no street tiles
+ * without a pack, no fake map.
  *
  * Location sharing is permission-gated: tapping Share without a location
  * permission asks for it first (never starts the foreground service
  * unguarded — that crashed the app on Android 14+). Background location
  * is requested separately, only after fine location is granted.
+ *
+ * The range chips zoom the real map (100 m / 500 m / 2 km) and set the
+ * radar scale in fallback mode.
  */
 @Composable
-fun LiveMapScreen(app: BondhuNetApp) {
+fun LiveMapScreen(
+    app: BondhuNetApp,
+    onOpenSettings: () -> Unit = {},
+    /** Shared location to centre on (from a map-link chat message). */
+    focusLat: Double? = null,
+    focusLon: Double? = null
+) {
     val context = LocalContext.current
     val fix by app.locationTracker.fix.collectAsState()
     val heading by app.locationTracker.headingDegrees.collectAsState()
     val members by app.repository.allMembers.collectAsState(initial = emptyList())
+    val packState by app.mapPackManager.downloadState.collectAsState()
+    val packInfo = (packState as? MapPackManager.DownloadState.Ready)?.info
     val scope = rememberCoroutineScope()
     var lastPoints by remember { mutableStateOf<Map<String, LocationPoint>>(emptyMap()) }
     var selectedRange by remember { mutableStateOf(500) }
@@ -82,6 +117,7 @@ fun LiveMapScreen(app: BondhuNetApp) {
             ) == PackageManager.PERMISSION_GRANTED
         )
     }
+    val textMeasurer = rememberTextMeasurer()
 
     // Extracted from the old Share button: starts tracking + the
     // foreground service and announces our position to the mesh.
@@ -135,7 +171,8 @@ fun LiveMapScreen(app: BondhuNetApp) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        // Range selector: the canvas shows members within this radius.
+        // Range selector: the canvas shows members within this radius;
+        // on the real map it zooms to the same radius.
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -153,117 +190,179 @@ fun LiveMapScreen(app: BondhuNetApp) {
                 )
             }
         }
-        // Map canvas: 320dp tall.
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(320.dp)
-                .padding(16.dp)
-        ) {
-            val center = Offset(size.width / 2f, size.height / 2f)
-            val myFix = fix
-            // The selected range maps to half the canvas width.
-            val scale = (size.minDimension / 2f) / selectedRange.toFloat()
-            val fullRadius = size.minDimension / 2f
-            val halfRadius = fullRadius / 2f
-            val labelPaint = android.graphics.Paint().apply {
-                color = android.graphics.Color.WHITE
-                textSize = 30f
-                isAntiAlias = true
+        if (focusLat != null && focusLon != null) {
+            val distText = if (fix != null) {
+                GeoMath.formatDistance(
+                    GeoMath.distanceMeters(
+                        fix.latitude, fix.longitude, focusLat, focusLon
+                    )
+                )
+            } else {
+                "—"
             }
-            drawCircle(color = Color(0xFF1E2632), radius = fullRadius, center = center)
-            // Distance rings at half range and full range.
-            drawCircle(
-                color = Color(0xFF3A4A5E), radius = fullRadius, center = center,
-                style = Stroke(width = 2f)
+            InfoCard(
+                stringResource(R.string.map_focus_info, focusLat, focusLon, distText)
             )
-            drawCircle(
-                color = Color(0xFF3A4A5E), radius = halfRadius, center = center,
-                style = Stroke(width = 2f)
-            )
-            // Accuracy circle around our own position.
-            if (myFix != null && myFix.accuracyMeters > 0f) {
+        }
+        if (packInfo != null) {
+            // Real offline street map. key() recreates the MapView when a
+            // newer pack version lands, so the new tiles are picked up.
+            key(packInfo.version) {
+                OfflineMapView(
+                    mbtilesPath = app.mapPackManager.packFile(packInfo.areaId).absolutePath,
+                    members = members,
+                    lastPoints = lastPoints,
+                    fix = fix,
+                    selectedRange = selectedRange,
+                    focusLat = focusLat,
+                    focusLon = focusLon,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(320.dp)
+                        .padding(16.dp)
+                )
+            }
+        } else {
+            // Map canvas: 320dp tall. Honest fallback — relative positions
+            // only, no street map, until a pack is downloaded.
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(320.dp)
+                    .padding(16.dp)
+            ) {
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val myFix = fix
+                // The selected range maps to half the canvas width.
+                val scale = (size.minDimension / 2f) / selectedRange.toFloat()
+                val fullRadius = size.minDimension / 2f
+                val halfRadius = fullRadius / 2f
+                drawCircle(color = Color(0xFF1E2632), radius = fullRadius, center = center)
+                // Distance rings at half range and full range.
                 drawCircle(
-                    color = Color(0xFF00C853),
-                    radius = myFix.accuracyMeters * scale,
-                    center = center,
-                    alpha = 0.25f
+                    color = Color(0xFF3A4A5E), radius = fullRadius, center = center,
+                    style = Stroke(width = 2f)
                 )
-            }
-            drawCircle(color = Color(0xFF00C853), radius = 8f, center = center)
-            // Heading arrow (compass direction) at the centre.
-            val headingValue = heading
-            if (headingValue != null) {
-                val rad = Math.toRadians(headingValue.toDouble())
-                val tip = Offset(
-                    center.x + (26f * kotlin.math.sin(rad)).toFloat(),
-                    center.y - (26f * kotlin.math.cos(rad)).toFloat()
+                drawCircle(
+                    color = Color(0xFF3A4A5E), radius = halfRadius, center = center,
+                    style = Stroke(width = 2f)
                 )
-                val baseLeft = Offset(
-                    center.x + (10f * kotlin.math.sin(rad + 2.6)).toFloat(),
-                    center.y - (10f * kotlin.math.cos(rad + 2.6)).toFloat()
-                )
-                val baseRight = Offset(
-                    center.x + (10f * kotlin.math.sin(rad - 2.6)).toFloat(),
-                    center.y - (10f * kotlin.math.cos(rad - 2.6)).toFloat()
-                )
-                drawPath(
-                    path = Path().apply {
-                        moveTo(tip.x, tip.y)
-                        lineTo(baseLeft.x, baseLeft.y)
-                        lineTo(baseRight.x, baseRight.y)
-                        close()
-                    },
-                    color = Color.White
-                )
-            }
-            if (myFix != null) {
-                for ((memberId, point) in lastPoints) {
-                    val member = members.firstOrNull { it.id == memberId } ?: continue
-                    val dist = GeoMath.distanceMeters(
-                        myFix.latitude, myFix.longitude, point.latitude, point.longitude
-                    )
-                    if (dist > selectedRange) continue // outside this ring; listed below instead
-                    val bearing = GeoMath.bearingDegrees(
-                        myFix.latitude, myFix.longitude, point.latitude, point.longitude
-                    )
-                    val rad = Math.toRadians(bearing)
-                    val r = (dist * scale).toFloat()
-                    val pos = Offset(
-                        center.x + (r * kotlin.math.sin(rad)).toFloat(),
-                        center.y - (r * kotlin.math.cos(rad)).toFloat()
-                    )
+                // Accuracy circle around our own position.
+                if (myFix != null && myFix.accuracyMeters > 0f) {
                     drawCircle(
-                        color = if (member.isOnline) Color(0xFF00C853) else Color(0xFFE53935),
-                        radius = 12f,
-                        center = pos
+                        color = Color(0xFF00C853),
+                        radius = myFix.accuracyMeters * scale,
+                        center = center,
+                        alpha = 0.25f
                     )
-                    // Member name next to the dot.
-                    drawIntoCanvas { canvas ->
-                        canvas.nativeCanvas.drawText(
-                            member.displayName, pos.x + 16f, pos.y + 10f, labelPaint
+                }
+                drawCircle(color = Color(0xFF00C853), radius = 8f, center = center)
+                // Heading arrow (compass direction) at the centre.
+                val headingValue = heading
+                if (headingValue != null) {
+                    val rad = Math.toRadians(headingValue.toDouble())
+                    val tip = Offset(
+                        center.x + (26f * kotlin.math.sin(rad)).toFloat(),
+                        center.y - (26f * kotlin.math.cos(rad)).toFloat()
+                    )
+                    val baseLeft = Offset(
+                        center.x + (10f * kotlin.math.sin(rad + 2.6)).toFloat(),
+                        center.y - (10f * kotlin.math.cos(rad + 2.6)).toFloat()
+                    )
+                    val baseRight = Offset(
+                        center.x + (10f * kotlin.math.sin(rad - 2.6)).toFloat(),
+                        center.y - (10f * kotlin.math.cos(rad - 2.6)).toFloat()
+                    )
+                    drawPath(
+                        path = Path().apply {
+                            moveTo(tip.x, tip.y)
+                            lineTo(baseLeft.x, baseLeft.y)
+                            lineTo(baseRight.x, baseRight.y)
+                            close()
+                        },
+                        color = Color.White
+                    )
+                }
+                if (myFix != null) {
+                    for ((memberId, point) in lastPoints) {
+                        val member = members.firstOrNull { it.id == memberId } ?: continue
+                        val dist = GeoMath.distanceMeters(
+                            myFix.latitude, myFix.longitude, point.latitude, point.longitude
+                        )
+                        if (dist > selectedRange) continue // outside this ring; listed below instead
+                        val bearing = GeoMath.bearingDegrees(
+                            myFix.latitude, myFix.longitude, point.latitude, point.longitude
+                        )
+                        val rad = Math.toRadians(bearing)
+                        val r = (dist * scale).toFloat()
+                        val pos = Offset(
+                            center.x + (r * kotlin.math.sin(rad)).toFloat(),
+                            center.y - (r * kotlin.math.cos(rad)).toFloat()
+                        )
+                        drawCircle(
+                            color = if (member.isOnline) Color(0xFF00C853) else Color(0xFFE53935),
+                            radius = 12f,
+                            center = pos
+                        )
+                        // Member name next to the dot.
+                        drawText(
+                            textMeasurer = textMeasurer,
+                            text = member.displayName,
+                            topLeft = Offset(pos.x + 16f, pos.y + 10f),
+                            style = TextStyle(color = Color.White, fontSize = 12.sp)
                         )
                     }
                 }
-            }
-            // Range labels on the rings.
-            drawIntoCanvas { canvas ->
-                val native = canvas.nativeCanvas
-                native.drawText(
-                    GeoMath.formatDistance(selectedRange.toDouble()),
-                    center.x + 6f, center.y - fullRadius + 32f, labelPaint
+                // Range labels on the rings.
+                drawText(
+                    textMeasurer = textMeasurer,
+                    text = GeoMath.formatDistance(selectedRange.toDouble()),
+                    topLeft = Offset(center.x + 6f, center.y - fullRadius + 32f),
+                    style = TextStyle(color = Color.White, fontSize = 12.sp)
                 )
-                native.drawText(
-                    GeoMath.formatDistance(selectedRange / 2.0),
-                    center.x + 6f, center.y - halfRadius + 32f, labelPaint
+                drawText(
+                    textMeasurer = textMeasurer,
+                    text = GeoMath.formatDistance(selectedRange / 2.0),
+                    topLeft = Offset(center.x + 6f, center.y - halfRadius + 32f),
+                    style = TextStyle(color = Color.White, fontSize = 12.sp)
                 )
             }
         }
-        Text(
-            stringResource(R.string.offline_map_note),
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
+        if (packInfo != null) {
+            val area = MapPack.areaById(packInfo.areaId)
+            val areaName = if (Locale.getDefault().language == "bn") {
+                area?.nameBn
+            } else {
+                area?.nameEn
+            } ?: packInfo.areaId
+            Text(
+                stringResource(R.string.map_pack_active, areaName, packInfo.version),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        } else {
+            Text(
+                stringResource(R.string.offline_map_note),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+            Card(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Column(Modifier.padding(12.dp)) {
+                    Text(
+                        stringResource(R.string.map_download_prompt),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Button(
+                        onClick = onOpenSettings,
+                        modifier = Modifier.padding(top = 8.dp)
+                    ) {
+                        Text(stringResource(R.string.map_download_open_settings))
+                    }
+                }
+            }
+        }
         if (!app.locationTracker.hasPermission()) {
             Text(
                 stringResource(R.string.location_permission_rationale),
@@ -360,5 +459,141 @@ fun LiveMapScreen(app: BondhuNetApp) {
                 }
             }
         }
+    }
+}
+
+private val RAJSHAHI_LATLNG = LatLng(24.41, 88.625)
+
+private fun zoomForRange(rangeMeters: Int): Double = when (rangeMeters) {
+    100 -> 16.0
+    2000 -> 12.0
+    else -> 14.0
+}
+
+/**
+ * MapLibre MapView showing the local offline pack (v1.2).
+ * Member dots are green (online) / red (offline) circles from the
+ * GeoJsonSource; the blue dot is our own GPS fix. The camera follows
+ * our position when it moves more than 100 m, and the range chips
+ * re-zoom on the current centre.
+ */
+@Composable
+private fun OfflineMapView(
+    mbtilesPath: String,
+    members: List<Member>,
+    lastPoints: Map<String, LocationPoint>,
+    fix: GpsFix?,
+    selectedRange: Int,
+    focusLat: Double? = null,
+    focusLon: Double? = null,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var maplibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
+    var loadedStyle by remember { mutableStateOf<Style?>(null) }
+    var centeredFix by remember { mutableStateOf<GpsFix?>(null) }
+    var mapView by remember { mutableStateOf<MapView?>(null) }
+    var focused by remember { mutableStateOf(false) }
+
+    AndroidView(
+        factory = { ctx ->
+            MapLibre.getInstance(ctx)
+            MapView(ctx).also { view ->
+                mapView = view
+                view.getMapAsync { map ->
+                    maplibreMap = map
+                    map.setStyle(Style.Builder().fromJson(MINIMAL_STYLE_JSON)) { style ->
+                        buildMapStyle(style, mbtilesPath)
+                        loadedStyle = style
+                    }
+                }
+            }
+        },
+        modifier = modifier
+    )
+
+    DisposableEffect(lifecycleOwner, mapView) {
+        val view = mapView ?: return@DisposableEffect onDispose { }
+        view.onCreate(null)
+        val lifecycle = lifecycleOwner.lifecycle
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> view.onStart()
+                Lifecycle.Event.ON_RESUME -> view.onResume()
+                Lifecycle.Event.ON_PAUSE -> view.onPause()
+                Lifecycle.Event.ON_STOP -> view.onStop()
+                Lifecycle.Event.ON_DESTROY -> view.onDestroy()
+                else -> {}
+            }
+        }
+        lifecycle.addObserver(observer)
+        // The observer only sees future events; drive the current state now.
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            view.onStart()
+            view.onResume()
+        } else if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            view.onStart()
+        }
+        onDispose {
+            lifecycle.removeObserver(observer)
+            view.onStop()
+            view.onDestroy()
+        }
+    }
+
+    // Member dots + own position, refreshed whenever the data changes.
+    LaunchedEffect(loadedStyle, members, lastPoints) {
+        loadedStyle?.let { updateMemberMarkers(it, members, lastPoints) }
+    }
+    // A shared location (map-link message) centres the map once at
+    // zoom 15 and holds it there — no auto-follow while viewing it.
+    LaunchedEffect(loadedStyle) {
+        val map = maplibreMap ?: return@LaunchedEffect
+        if (loadedStyle == null) return@LaunchedEffect
+        if (focusLat != null && focusLon != null && !focused) {
+            focused = true
+            map.easeCamera(
+                CameraUpdateFactory.newLatLngZoom(LatLng(focusLat, focusLon), 15.0),
+                1000
+            )
+        }
+    }
+    LaunchedEffect(loadedStyle, fix) {
+        val style = loadedStyle ?: return@LaunchedEffect
+        updateOwnPosition(style, fix)
+        if (focusLat != null && focusLon != null) return@LaunchedEffect
+        val map = maplibreMap ?: return@LaunchedEffect
+        val f = fix ?: return@LaunchedEffect
+        val last = centeredFix
+        val moved = last == null ||
+            GeoMath.distanceMeters(last.latitude, last.longitude, f.latitude, f.longitude) > 100
+        if (moved) {
+            centeredFix = f
+            map.easeCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    LatLng(f.latitude, f.longitude), zoomForRange(selectedRange)
+                ),
+                1000
+            )
+        }
+    }
+    // Range chip tap -> re-zoom on the focus point, else own fix,
+    // else Rajshahi (the default pack area).
+    LaunchedEffect(selectedRange, loadedStyle) {
+        val map = maplibreMap ?: return@LaunchedEffect
+        if (loadedStyle == null) return@LaunchedEffect
+        val f = fix
+        val target = if (focusLat != null && focusLon != null) {
+            LatLng(focusLat, focusLon)
+        } else if (f != null) {
+            LatLng(f.latitude, f.longitude)
+        } else {
+            RAJSHAHI_LATLNG
+        }
+        map.easeCamera(
+            CameraUpdateFactory.newLatLngZoom(target, zoomForRange(selectedRange)),
+            800
+        )
     }
 }

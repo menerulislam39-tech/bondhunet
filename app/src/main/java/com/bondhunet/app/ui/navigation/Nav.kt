@@ -60,6 +60,7 @@ object Routes {
     const val MESSENGER = "messenger"
     const val CHAT = "chat/{chatId}"
     const val LIVE_MAP = "livemap"
+    const val LIVE_MAP_FOCUS = "livemap?lat={lat}&lon={lon}"
     const val FRIENDS = "friends"
     const val WALKIE_TALKIE = "walkietalkie"
     const val SOS = "sos"
@@ -69,6 +70,9 @@ object Routes {
     const val PRIVACY = "privacy"
 
     fun chat(chatId: String) = "chat/$chatId"
+
+    /** Open the Live Map centred on a shared location (map-link message). */
+    fun liveMapFocus(lat: Double, lon: Double) = "livemap?lat=$lat&lon=$lon"
 }
 
 data class NavItem(
@@ -193,7 +197,26 @@ fun BondhuNetNavHost(app: BondhuNetApp, onLanguageChanged: (String) -> Unit) {
                         navController = navController
                     )
                 }
-                composable(Routes.LIVE_MAP) { LiveMapScreen(app = app) }
+                composable(Routes.LIVE_MAP) {
+                    LiveMapScreen(
+                        app = app,
+                        onOpenSettings = { navController.navigateSingle(Routes.SETTINGS) }
+                    )
+                }
+                composable(
+                    Routes.LIVE_MAP_FOCUS,
+                    arguments = listOf(
+                        navArgument("lat") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("lon") { type = NavType.StringType; defaultValue = "" }
+                    )
+                ) { entry ->
+                    LiveMapScreen(
+                        app = app,
+                        onOpenSettings = { navController.navigateSingle(Routes.SETTINGS) },
+                        focusLat = entry.arguments?.getString("lat")?.toDoubleOrNull(),
+                        focusLon = entry.arguments?.getString("lon")?.toDoubleOrNull()
+                    )
+                }
                 composable(Routes.FRIENDS) { FriendsScreen(app = app) }
                 composable(Routes.WALKIE_TALKIE) { WalkieTalkieScreen(app = app) }
                 composable(Routes.SOS) { SosScreen(app = app) }

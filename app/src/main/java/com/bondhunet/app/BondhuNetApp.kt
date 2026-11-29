@@ -5,9 +5,14 @@ import com.bondhunet.app.data.AppDatabase
 import com.bondhunet.app.data.AppPreferences
 import com.bondhunet.app.data.BondhuRepository
 import com.bondhunet.app.data.CryptoManager
+import com.bondhunet.app.data.MapPackManager
+import com.bondhunet.app.data.MessagePayloads
 import com.bondhunet.app.data.MessageStatus
+import com.bondhunet.app.data.MessageType
 import com.bondhunet.app.location.LocationTracker
 import com.bondhunet.app.network.BleDiscovery
+import com.bondhunet.app.network.FileTransferService
+import com.bondhunet.app.network.MapPackSync
 import com.bondhunet.app.network.MeshProtocol
 import com.bondhunet.app.network.MeshService
 import com.bondhunet.app.network.PttVoice
@@ -56,6 +61,12 @@ class BondhuNetApp : Application() {
         private set
     lateinit var pinLock: PinLockManager
         private set
+    lateinit var mapPackManager: MapPackManager
+        private set
+    lateinit var mapPackSync: MapPackSync
+        private set
+    lateinit var fileTransferService: FileTransferService
+        private set
 
     /** Stable id for this device (used as senderId in mesh frames). */
     val deviceId: String by lazy {
@@ -84,6 +95,39 @@ class BondhuNetApp : Application() {
         announcer = VoiceAnnouncer(this, prefs)
         pinLock = PinLockManager(this)
         announcer.init()
+        fileTransferService = FileTransferService()
+        // Map packs respect the user's mesh-sharing toggle; a chat photo
+        // or file the user chose to send is always served.
+        fileTransferService.serveGate = { manifest ->
+            if (manifest.kind == FileTransferService.KIND_MAP_PACK) {
+                prefs.meshMapSharingEnabled
+            } else {
+                true
+            }
+        }
+        MeshService.addStaticListener(fileTransferService)
+        mapPackManager = MapPackManager(this)
+        mapPackSync = MapPackSync(mapPackManager, prefs, fileTransferService)
+        fileTransferService.addListener(mapPackSync)
+        fileTransferService.addListener(object : FileTransferService.Listener {
+            override fun onFileReceived(
+                manifest: com.bondhunet.app.network.FileManifest,
+                file: java.io.File
+            ) {
+                // A downloaded chat photo/video/file: point the message at
+                // its local copy. The message id is encoded in the file
+                // name ("<msgId>_<fileName>").
+                if (manifest.kind != FileTransferService.KIND_MEDIA) return
+                val msgId = FileTransferService.msgIdFromMediaFile(file) ?: return
+                appScope.launch { repository.setMessageAttachment(msgId, file.absolutePath) }
+            }
+        })
+        // Keep the current map pack served, and re-serve local media
+        // after every state change (download done, pack deleted, ...).
+        appScope.launch {
+            mapPackManager.downloadState.collect { mapPackSync.refreshServing() }
+        }
+        reServeLocalMedia()
 
         // Route incoming mesh frames into the repository + voice alerts.
         MeshService.addStaticListener(object : MeshService.Listener {
@@ -98,6 +142,9 @@ class BondhuNetApp : Application() {
                 announcer.announceFriendReconnected()
                 ptt.isPeerConnected = true
                 videoCall.setPeerConnected(true)
+                // Re-serve local media first, so queued media flushed
+                // below is actually fetchable by the peer.
+                reServeLocalMedia()
                 // Automatic sync: flush messages queued while offline.
                 flushQueuedMessages()
             }
@@ -114,6 +161,37 @@ class BondhuNetApp : Application() {
 
         sosManager.onBroadcastSos = { frame ->
             MeshService.broadcastStatic(frame)
+        }
+    }
+
+    /**
+     * Re-register every locally-owned media file with the transfer
+     * service, so a photo sent earlier stays fetchable after an app
+     * restart (the service's registry is in-memory only). Called on
+     * app start and on every peer connect. The manifest is rebuilt from
+     * the message body, which carries it (see MessagePayloads).
+     */
+    fun reServeLocalMedia() {
+        appScope.launch {
+            for (msg in repository.outgoingMediaMessages()) {
+                val path = msg.attachmentPath ?: continue
+                val file = java.io.File(path)
+                if (!file.exists()) continue
+                val info = MessagePayloads.parseMediaBody(repository.decrypt(msg)) ?: continue
+                val manifest = com.bondhunet.app.network.FileManifest(
+                    fileId = info.fileId,
+                    name = info.fileName,
+                    sizeBytes = info.fileSize,
+                    sha256 = info.sha256,
+                    chunkCount = info.chunkCount,
+                    kind = FileTransferService.KIND_MEDIA,
+                    extra = JSONObject().apply {
+                        put("chatId", msg.chatId)
+                        put("msgType", msg.type)
+                    }
+                )
+                fileTransferService.serveFile(manifest, file)
+            }
         }
     }
 
@@ -151,8 +229,32 @@ class BondhuNetApp : Application() {
                     val senderId = json.optString("senderId")
                     val senderName = json.optString("senderName", from)
                     val body = json.optString("body")
+                    val msgType = MessageType.fromName(json.optString("msgType", "TEXT"))
                     if (chatId.isNotEmpty() && body.isNotEmpty()) {
-                        repository.receiveMessage(chatId, senderName, senderId, senderName, body)
+                        // The chat-list preview must never show the raw
+                        // JSON body of a media/location message.
+                        val preview = when (msgType) {
+                            MessageType.IMAGE, MessageType.VIDEO, MessageType.FILE ->
+                                MessagePayloads.parseMediaBody(body)?.fileName
+                                    ?: body.take(80)
+                            MessageType.LOCATION ->
+                                getString(R.string.chat_location_shared)
+                            else -> body.take(80)
+                        }
+                        val media = if (msgType == MessageType.IMAGE ||
+                            msgType == MessageType.VIDEO || msgType == MessageType.FILE
+                        ) {
+                            MessagePayloads.parseMediaBody(body)
+                        } else {
+                            null
+                        }
+                        repository.receiveMessage(
+                            chatId, senderName, senderId, senderName, body,
+                            type = msgType,
+                            previewText = preview,
+                            attachmentName = media?.fileName,
+                            attachmentSize = media?.fileSize ?: 0L
+                        )
                     }
                 }
                 "LOCATION" -> {

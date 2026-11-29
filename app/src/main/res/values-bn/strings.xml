@@ -109,6 +109,36 @@
     <string name="map_range_500m">৫০০ মি</string>
     <string name="map_range_2km">২ কিমি</string>
 
+    <!-- Offline map pack (v1.2) -->
+    <string name="map_download_prompt">এখনো রাস্তার ম্যাপ নেই — বাংলাদেশের ম্যাপ একবার ডাউনলোড করো, তারপর সম্পূর্ণ অফলাইনে চলবে।</string>
+    <string name="map_download_open_settings">ম্যাপ ডাউনলোড করো</string>
+    <string name="map_pack_active">অফলাইন ম্যাপ: %1$s • সংস্করণ %2$s</string>
+    <string name="settings_map_title">বাংলাদেশের ম্যাপ</string>
+    <string name="settings_map_recommended">ছোট ফাইল, শুধু তোমার এলাকা — একটা বেছে নাও</string>
+    <string name="settings_map_big_file_note">পুরো বাংলাদেশ বড় ফাইল — শুধু দরকার হলে নাও।</string>
+    <string name="settings_map_download">ডাউনলোড করো</string>
+    <string name="settings_map_cancel">বাতিল করো</string>
+    <string name="map_downloading_progress">ডাউনলোড হচ্ছে %1$d%% — %2$d/%3$d টাইল</string>
+    <string name="settings_map_version">সংস্করণ %1$s • %2$s</string>
+    <string name="settings_map_delete">মুছে ফেলো</string>
+    <string name="settings_map_mesh_toggle">মেশ দিয়ে ম্যাপ শেয়ার করো</string>
+    <string name="settings_map_mesh_toggle_desc">চালু থাকলে বন্ধুরা তোমার কাছ থেকে ম্যাপ পাবে — শুধু Wi-Fi, চুপচাপ, ব্যাকগ্রাউন্ডে। বন্ধ করলে ম্যাপের কোনো আদান-প্রদান হবে না।</string>
+    <string name="settings_map_peer_available">পাশের ফোনে ম্যাপ আছে: %1$s — এক ট্যাপে নিয়ে নাও।</string>
+    <string name="settings_map_get_from_peer">পাশের ফোন থেকে নাও</string>
+    <string name="settings_map_dismiss">পরে</string>
+    <string name="settings_map_mesh_progress">মেশ থেকে আসছে: %1$d/%2$d অংশ</string>
+    <string name="settings_map_failed">ডাউনলোড হয়নি — আবার চেষ্টা করো।</string>
+    <string name="settings_map_default_note">রাজশাহী জেলা ডিফল্ট ম্যাপ — ছোট ফাইল, শুধু তোমার এলাকা। পুরো বাংলাদেশ তালিকার শেষে আছে, যারা চায় তাদের জন্য।</string>
+    <string name="map_focus_info">শেয়ার করা লোকেশন %.5f, %.5f — আপনার থেকে %s</string>
+    <string name="chat_share_location">আমার লোকেশন শেয়ার করো</string>
+    <string name="chat_location_shared">লোকেশন শেয়ার করা হয়েছে</string>
+    <string name="chat_location_open_map">ম্যাপে দেখো</string>
+    <string name="media_tap_to_download">ডাউনলোড করতে ট্যাপ করো</string>
+    <string name="media_downloading">ডাউনলোড হচ্ছে</string>
+    <string name="media_download_failed">ডাউনলোড হয়নি — আবার চেষ্টা করতে ট্যাপ করো</string>
+    <string name="media_file_too_large">ফাইল অনেক বড় (সর্বোচ্চ ৫০ MB)</string>
+    <string name="media_open_file">খোলো</string>
+
     <!-- Friends / radar -->
     <string name="friends_title">বন্ধুরা</string>
     <string name="nearby_friends">কাছের বন্ধুরা</string>
