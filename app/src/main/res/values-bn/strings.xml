@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BondhuNet</string>
+    <string name="app_tagline">অফলাইন মেসেঞ্জার • লাইভ GPS • SOS নিরাপত্তা</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">হোম</string>
+    <string name="nav_messenger">মেসেঞ্জার</string>
+    <string name="nav_live_map">লাইভ ম্যাপ</string>
+    <string name="nav_friends">বন্ধুরা</string>
+    <string name="nav_walkie_talkie">ওয়াকিটকি</string>
+    <string name="nav_sos">SOS</string>
+    <string name="nav_network">নেটওয়ার্ক</string>
+    <string name="nav_admin">অ্যাডমিন প্যানেল</string>
+    <string name="nav_settings">সেটিংস</string>
+    <string name="nav_privacy">গোপনীয়তা ও নিরাপত্তা</string>
+
+    <!-- Common -->
+    <string name="ok">ঠিক আছে</string>
+    <string name="cancel">বাতিল</string>
+    <string name="save">সংরক্ষণ</string>
+    <string name="delete">মুছে ফেলুন</string>
+    <string name="edit">সম্পাদনা</string>
+    <string name="send">পাঠান</string>
+    <string name="search">খুঁজুন</string>
+    <string name="back">পেছনে</string>
+    <string name="close">বন্ধ করুন</string>
+    <string name="yes">হ্যাঁ</string>
+    <string name="no">না</string>
+    <string name="loading">লোড হচ্ছে…</string>
+    <string name="retry">আবার চেষ্টা করুন</string>
+    <string name="error_generic">কিছু ভুল হয়েছে। আবার চেষ্টা করুন।</string>
+    <string name="permission_required">অনুমতি প্রয়োজন</string>
+    <string name="grant">অনুমতি দিন</string>
+    <string name="language">ভাষা</string>
+    <string name="english">English</string>
+    <string name="bangla">বাংলা</string>
+    <string name="dark_mode">ডার্ক মোড</string>
+    <string name="light_mode">লাইট মোড</string>
+    <string name="system_theme">সিস্টেম অনুযায়ী</string>
+    <string name="online">অনলাইন</string>
+    <string name="offline">অফলাইন</string>
+    <string name="unknown">অজানা</string>
+    <string name="meters">মি</string>
+    <string name="kilometers">কিমি</string>
+    <string name="last_update">সর্বশেষ আপডেট</string>
+    <string name="battery">ব্যাটারি</string>
+
+    <!-- Home -->
+    <string name="home_title">BondhuNet</string>
+    <string name="home_subtitle">বন্ধুরা কাছেই — ইন্টারনেট ছাড়াই।</string>
+    <string name="home_peers_online">কাছের বন্ধু</string>
+    <string name="home_messages">মেসেজ</string>
+    <string name="home_network_status">নেটওয়ার্ক অবস্থা</string>
+    <string name="home_last_location">সর্বশেষ লোকেশন</string>
+    <string name="home_open_map">লাইভ ম্যাপ খুলুন</string>
+    <string name="home_open_messenger">মেসেঞ্জার খুলুন</string>
+    <string name="home_quick_sos">জরুরি SOS</string>
+    <string name="home_no_location">এখনো কোনো লোকেশন নেই — GPS চালু করুন ও লোকেশন অনুমতি দিন।</string>
+
+    <!-- Messenger -->
+    <string name="messenger_title">মেসেঞ্জার</string>
+    <string name="chat_list_empty">এখনো কোনো চ্যাট নেই। কাছের বন্ধু খুঁজে চ্যাট শুরু করুন।</string>
+    <string name="new_chat">নতুন চ্যাট</string>
+    <string name="new_group">নতুন গ্রুপ</string>
+    <string name="type_message">মেসেজ লিখুন…</string>
+    <string name="attach_image">ছবি</string>
+    <string name="attach_video">ভিডিও</string>
+    <string name="attach_file">ফাইল</string>
+    <string name="attach_voice">ভয়েস</string>
+    <string name="reply">রিপ্লাই</string>
+    <string name="forward">ফরওয়ার্ড</string>
+    <string name="edit_message">মেসেজ সম্পাদনা</string>
+    <string name="delete_message">মেসেজ মুছুন</string>
+    <string name="delivered">পৌঁছেছে</string>
+    <string name="read">পড়া হয়েছে</string>
+    <string name="sent">পাঠানো হয়েছে</string>
+    <string name="queued_offline">কিউতে আছে — বন্ধু কাছে এলেই পাঠানো হবে</string>
+    <string name="message_search_hint">মেসেজ খুঁজুন…</string>
+    <string name="voice_message">ভয়েস মেসেজ</string>
+    <string name="hold_to_record">রেকর্ড করতে চেপে ধরুন</string>
+    <string name="group_members">জন সদস্য</string>
+    <string name="last_seen">সর্বশেষ দেখা</string>
+    <string name="typing">লিখছে…</string>
+    <string name="message_deleted">মেসেজ মুছে ফেলা হয়েছে</string>
+    <string name="message_edited">(সম্পাদিত)</string>
+    <string name="chat_name_hint">বন্ধু বা গ্রুপের নাম</string>
+    <string name="create">তৈরি করুন</string>
+
+    <!-- Live map -->
+    <string name="live_map_title">লাইভ ম্যাপ</string>
+    <string name="distance">দূরত্ব</string>
+    <string name="you_are_here">আপনি এখানে</string>
+    <string name="no_location">লোকেশন পাওয়া যায়নি</string>
+    <string name="share_location">লোকেশন শেয়ার করুন</string>
+    <string name="stop_sharing">শেয়ার বন্ধ করুন</string>
+    <string name="members">সদস্য</string>
+    <string name="last_known_location">সর্বশেষ লোকেশন</string>
+    <string name="location_sharing_on">লোকেশন শেয়ার চালু আছে</string>
+    <string name="location_sharing_off">লোকেশন শেয়ার বন্ধ আছে</string>
+    <string name="offline_map_note">অফলাইন ম্যাপ — গ্রুপ সদস্যদের আপেক্ষিক অবস্থান দেখায়, রাস্তার ম্যাপ নয়।</string>
+
+    <!-- Friends / radar -->
+    <string name="friends_title">বন্ধুরা</string>
+    <string name="nearby_friends">কাছের বন্ধুরা</string>
+    <string name="radar">বন্ধু রাডার</string>
+    <string name="no_friends_nearby">এখন কাছে কোনো বন্ধু নেই।</string>
+    <string name="distance_away">দূরে</string>
+    <string name="battery_low">ব্যাটারি কম</string>
+    <string name="device_offline">ডিভাইস অফলাইন</string>
+    <string name="find_friend">বন্ধু খুঁজুন</string>
+
+    <!-- Walkie-talkie / calls -->
+    <string name="ptt_title">ওয়াকিটকি</string>
+    <string name="ptt_hold">কথা বলতে চেপে ধরুন</string>
+    <string name="ptt_release">থামাতে ছেড়ে দিন</string>
+    <string name="ptt_talking">কথা বলা হচ্ছে…</string>
+    <string name="ptt_idle">কথা বলতে চেপে ধরুন</string>
+    <string name="ptt_no_peer">কোনো বন্ধু সংযুক্ত নেই — PTT-র জন্য Wi-Fi Direct বা হটস্পটে কাছের বন্ধু দরকার।</string>
+    <string name="call">কল</string>
+    <string name="end_call">কল শেষ করুন</string>
+    <string name="mute">মিউট</string>
+    <string name="speaker">স্পিকার</string>
+    <string name="voice_call">ভয়েস কল</string>
+    <string name="video_call">ভিডিও কল</string>
+    <string name="call_unavailable_no_peer">কল করা যাবে না — কোনো বন্ধু সংযুক্ত নেই।</string>
+    <string name="video_unavailable">ভিডিও কল হবে না — আগে লোকাল Wi-Fi-তে বন্ধুর সাথে সংযুক্ত হোন।</string>
+    <string name="call_in_progress">কল চলছে</string>
+
+    <!-- SOS -->
+    <string name="sos_title">জরুরি SOS</string>
+    <string name="sos_button">SOS</string>
+    <string name="sos_send">SOS পাঠান</string>
+    <string name="sos_cancel">SOS বাতিল করুন</string>
+    <string name="sos_sent">SOS গ্রুপে পাঠানো হয়েছে — আপনার সর্বশেষ লোকেশনসহ।</string>
+    <string name="sos_cancelled">SOS বাতিল করা হয়েছে।</string>
+    <string name="sos_history">SOS ইতিহাস</string>
+    <string name="sos_emergency_contacts">জরুরি যোগাযোগ</string>
+    <string name="sos_flashlight">জরুরি ফ্ল্যাশলাইট</string>
+    <string name="sos_alarm">জরুরি অ্যালার্ম</string>
+    <string name="sos_vibration">জরুরি ভাইব্রেশন</string>
+    <string name="sos_last_location">সর্বশেষ GPS লোকেশন</string>
+    <string name="sos_confirm_title">জরুরি SOS পাঠাবেন?</string>
+    <string name="sos_confirm_message">এতে আপনার গ্রুপকে সতর্ক করা হবে, ফ্ল্যাশলাইট জ্বলবে, অ্যালার্ম বাজবে ও সর্বশেষ লোকেশন শেয়ার হবে।</string>
+    <string name="sos_no_location">এখনো GPS লোকেশন পাওয়া যায়নি — SOS লোকেশন ছাড়াই পাঠানো হবে।</string>
+    <string name="sos_active">SOS চালু আছে</string>
+    <string name="sos_tap_to_send">জরুরি অবস্থায় SOS চাপুন</string>
+
+    <!-- Network -->
+    <string name="network_title">নেটওয়ার্ক</string>
+    <string name="wifi_direct">Wi-Fi Direct</string>
+    <string name="ble_discovery">ব্লুটুথ LE খোঁজা</string>
+    <string name="mesh_status">মেশ অবস্থা</string>
+    <string name="connected">সংযুক্ত</string>
+    <string name="disconnected">সংযোগ বিচ্ছিন্ন</string>
+    <string name="connecting">সংযুক্ত হচ্ছে…</string>
+    <string name="peers_found">জন বন্ধু পাওয়া গেছে</string>
+    <string name="no_peers">এখনো কোনো বন্ধু পাওয়া যায়নি।</string>
+    <string name="start_discovery">খোঁজা শুরু করুন</string>
+    <string name="stop_discovery">খোঁজা বন্ধ করুন</string>
+    <string name="connect">সংযুক্ত হোন</string>
+    <string name="disconnect">সংযোগ ছিন্ন করুন</string>
+    <string name="signal">সিগন্যাল</string>
+    <string name="relay">রিলে</string>
+    <string name="mesh_hops">মেশ ধাপ</string>
+    <string name="auto_reconnect">স্বয়ংক্রিয় পুনঃসংযোগ</string>
+    <string name="connection_monitor">সংযোগ পর্যবেক্ষণ</string>
+    <string name="network_unavailable">কোনো লোকাল নেটওয়ার্ক নেই — নেটওয়ার্ক স্ক্রিন থেকে Wi-Fi Direct বা হটস্পট খোঁজা শুরু করুন।</string>
+    <string name="group_owner">গ্রুপ মালিক</string>
+    <string name="client">ক্লায়েন্ট</string>
+
+    <!-- Admin -->
+    <string name="admin_title">অ্যাডমিন প্যানেল</string>
+    <string name="create_group">গ্রুপ তৈরি করুন</string>
+    <string name="delete_group">গ্রুপ মুছুন</string>
+    <string name="group_name">গ্রুপের নাম</string>
+    <string name="add_member">সদস্য যোগ করুন</string>
+    <string name="remove_member">সদস্য সরান</string>
+    <string name="make_admin">অ্যাডমিন বানান</string>
+    <string name="distance_threshold">দূরত্বের সীমা</string>
+    <string name="sos_config">SOS সেটিংস</string>
+    <string name="announcements">ঘোষণা</string>
+    <string name="qr_invite">QR আমন্ত্রণ</string>
+    <string name="invite_code">আমন্ত্রণ কোড</string>
+    <string name="member_list">সদস্যরা</string>
+    <string name="admin_dashboard">অ্যাডমিন ড্যাশবোর্ড</string>
+    <string name="group_settings">গ্রুপ সেটিংস</string>
+    <string name="announcement_text">ঘোষণার লেখা</string>
+    <string name="publish_announcement">প্রকাশ করুন</string>
+    <string name="group_created">গ্রুপ তৈরি হয়েছে</string>
+    <string name="group_deleted">গ্রুপ মুছে ফেলা হয়েছে</string>
+    <string name="announcement_published">ঘোষণা গ্রুপে প্রকাশ করা হয়েছে।</string>
+    <string name="scan_qr">যোগ দিতে QR স্ক্যান করুন</string>
+    <string name="only_admins">এটা শুধু গ্রুপ অ্যাডমিন বদলাতে পারে।</string>
+
+    <!-- Settings -->
+    <string name="settings_title">সেটিংস</string>
+    <string name="language_title">ভাষা / Language</string>
+    <string name="sound">সাউন্ড</string>
+    <string name="vibration">ভাইব্রেশন</string>
+    <string name="bangla_voice">বাংলা ভয়েস</string>
+    <string name="english_voice">ইংরেজি ভয়েস</string>
+    <string name="sound_vibration_rule">সাউন্ড বা ভাইব্রেশন — অন্তত একটা চালু রাখতে হবে।</string>
+    <string name="theme">থিম</string>
+    <string name="backup">ব্যাকআপ</string>
+    <string name="export_backup">ব্যাকআপ এক্সপোর্ট</string>
+    <string name="import_backup">ব্যাকআপ ইমপোর্ট</string>
+    <string name="backup_exported">ব্যাকআপ এক্সপোর্ট হয়েছে।</string>
+    <string name="backup_imported">ব্যাকআপ ইমপোর্ট হয়েছে।</string>
+    <string name="distance_alert_threshold">দূরত্ব সতর্কতা (মিটার)</string>
+    <string name="notifications">নোটিফিকেশন</string>
+    <string name="about">BondhuNet সম্পর্কে</string>
+    <string name="version">ভার্সন ১.০</string>
+    <string name="voice_announcements">ভয়েস ঘোষণা</string>
+    <string name="alert_sounds">সতর্কতার সাউন্ড</string>
+
+    <!-- Privacy -->
+    <string name="privacy_title">গোপনীয়তা ও নিরাপত্তা</string>
+    <string name="pin_lock">PIN লক</string>
+    <string name="set_pin">PIN সেট করুন</string>
+    <string name="change_pin">PIN বদলান</string>
+    <string name="enter_pin">PIN দিন</string>
+    <string name="pin_wrong">ভুল PIN। আবার চেষ্টা করুন।</string>
+    <string name="pin_set">PIN সেট হয়েছে।</string>
+    <string name="fingerprint_lock">ফিঙ্গারপ্রিন্ট লক</string>
+    <string name="block_list">ব্লক করা ব্যবহারকারী</string>
+    <string name="blocked_users">ব্লক করা</string>
+    <string name="unblock">আনব্লক</string>
+    <string name="block">ব্লক</string>
+    <string name="location_privacy">লোকেশন গোপনীয়তা</string>
+    <string name="temporary_sharing">অস্থায়ী লোকেশন শেয়ার</string>
+    <string name="permissions">অনুমতি</string>
+    <string name="encryption_note">এই ডিভাইসে মেসেজ AES-256-GCM দিয়ে এনক্রিপ্ট করা থাকে। আপনার সম্মতি ছাড়া লোকেশন শেয়ার হয় না।</string>
+    <string name="clear_data">লোকাল ডেটা মুছুন</string>
+    <string name="data_cleared">লোকাল ডেটা মোছা হয়েছে।</string>
+    <string name="app_locked">BondhuNet লক করা আছে</string>
+    <string name="unlock_with_pin">PIN বা ফিঙ্গারপ্রিন্ট দিয়ে আনলক করুন।</string>
+
+    <!-- Voice phrases (TTS) -->
+    <string name="voice_friend_right">বন্ধু ডান পাশে আছে।</string>
+    <string name="voice_friend_left">বন্ধু বাম পাশে আছে।</string>
+    <string name="voice_friend_ahead">বন্ধু সামনে আছে।</string>
+    <string name="voice_friend_behind">বন্ধু পেছনে আছে।</string>
+    <string name="voice_friend_far">বন্ধু অনেক দূরে চলে গেছে।</string>
+    <string name="voice_wifi_disconnected">Wi-Fi সংযোগ বিচ্ছিন্ন হয়েছে।</string>
+    <string name="voice_friend_reconnected">বন্ধু আবার সংযুক্ত হয়েছে।</string>
+    <string name="voice_sos_sent">জরুরি SOS সংকেত পাঠানো হয়েছে।</string>
+
+    <!-- Alerts -->
+    <string name="alert_distance_title">বন্ধু অনেক দূরে</string>
+    <string name="alert_distance_message">%1$s %2$s-এর বেশি দূরে আছে।</string>
+    <string name="alert_geofence_enter">নিরাপদ এলাকায় ঢুকেছে</string>
+    <string name="alert_geofence_exit">নিরাপদ এলাকা ছেড়েছে</string>
+    <string name="alert_return_group">গ্রুপে ফিরে এসেছে</string>
+    <string name="alert_battery_low">ব্যাটারি কম</string>
+    <string name="alert_device_offline">অফলাইন হয়ে গেছে</string>
+    <string name="alert_wifi_disconnected">Wi-Fi সংযোগ বিচ্ছিন্ন হয়েছে</string>
+    <string name="alert_history">সতর্কতার ইতিহাস</string>
+
+    <!-- Services -->
+    <string name="location_service_notification_title">BondhuNet আপনার লোকেশন শেয়ার করছে</string>
+    <string name="location_service_notification_text">লাইভ লোকেশন চালু আছে। খুলতে ট্যাপ করুন।</string>
+    <string name="mesh_service_notification_title">BondhuNet মেশ চলছে</string>
+    <string name="mesh_service_notification_text">অফলাইন মেসেজিং ও রিলে চালু আছে।</string>
+
+    <!-- Errors -->
+    <string name="error_no_peer">কাছে কোনো বন্ধু সংযুক্ত নেই।</string>
+    <string name="error_no_network">কোনো লোকাল সংযোগ নেই। নেটওয়ার্ক স্ক্রিন থেকে খোঁজা শুরু করুন।</string>
+    <string name="error_location_permission">ম্যাপ, রাডার ও দূরত্ব সতর্কতার জন্য লোকেশন অনুমতি দরকার।</string>
+    <string name="error_camera_permission">ভিডিও কল ও QR কোডের জন্য ক্যামেরা অনুমতি দরকার।</string>
+    <string name="error_mic_permission">ভয়েস মেসেজ ও কলের জন্য মাইক্রোফোন অনুমতি দরকার।</string>
+    <string name="error_video_unavailable">ভিডিও কলের জন্য একই লোকাল Wi-Fi বা হটস্পটে দুটি ফোন দরকার।</string>
+    <string name="error_file_too_large">ফাইলটি লোকাল মেশ দিয়ে পাঠানোর জন্য বড় (সর্বোচ্চ ২৫ MB)।</string>
+</resources>

@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BondhuNet</string>
+    <string name="app_tagline">Offline Messenger • Live GPS • SOS Safety</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_messenger">Messenger</string>
+    <string name="nav_live_map">Live Map</string>
+    <string name="nav_friends">Friends</string>
+    <string name="nav_walkie_talkie">Walkie-Talkie</string>
+    <string name="nav_sos">SOS</string>
+    <string name="nav_network">Network</string>
+    <string name="nav_admin">Admin Panel</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_privacy">Privacy &amp; Security</string>
+
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="send">Send</string>
+    <string name="search">Search</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="loading">Loading…</string>
+    <string name="retry">Retry</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="permission_required">Permission required</string>
+    <string name="grant">Grant</string>
+    <string name="language">Language</string>
+    <string name="english">English</string>
+    <string name="bangla">Bangla</string>
+    <string name="dark_mode">Dark mode</string>
+    <string name="light_mode">Light mode</string>
+    <string name="system_theme">Follow system</string>
+    <string name="online">Online</string>
+    <string name="offline">Offline</string>
+    <string name="unknown">Unknown</string>
+    <string name="meters">m</string>
+    <string name="kilometers">km</string>
+    <string name="last_update">Last update</string>
+    <string name="battery">Battery</string>
+
+    <!-- Home -->
+    <string name="home_title">BondhuNet</string>
+    <string name="home_subtitle">Your friends, nearby — even without internet.</string>
+    <string name="home_peers_online">Friends nearby</string>
+    <string name="home_messages">Messages</string>
+    <string name="home_network_status">Network status</string>
+    <string name="home_last_location">Last known location</string>
+    <string name="home_open_map">Open live map</string>
+    <string name="home_open_messenger">Open messenger</string>
+    <string name="home_quick_sos">Emergency SOS</string>
+    <string name="home_no_location">No location yet — turn on GPS and grant location permission.</string>
+
+    <!-- Messenger -->
+    <string name="messenger_title">Messenger</string>
+    <string name="chat_list_empty">No chats yet. Discover friends nearby to start chatting.</string>
+    <string name="new_chat">New chat</string>
+    <string name="new_group">New group</string>
+    <string name="type_message">Type a message…</string>
+    <string name="attach_image">Photo</string>
+    <string name="attach_video">Video</string>
+    <string name="attach_file">File</string>
+    <string name="attach_voice">Voice</string>
+    <string name="reply">Reply</string>
+    <string name="forward">Forward</string>
+    <string name="edit_message">Edit message</string>
+    <string name="delete_message">Delete message</string>
+    <string name="delivered">Delivered</string>
+    <string name="read">Read</string>
+    <string name="sent">Sent</string>
+    <string name="queued_offline">Queued — will send when a friend is nearby</string>
+    <string name="message_search_hint">Search messages…</string>
+    <string name="voice_message">Voice message</string>
+    <string name="hold_to_record">Hold to record</string>
+    <string name="group_members">members</string>
+    <string name="last_seen">Last seen</string>
+    <string name="typing">typing…</string>
+    <string name="message_deleted">Message deleted</string>
+    <string name="message_edited">(edited)</string>
+    <string name="chat_name_hint">Friend or group name</string>
+    <string name="create">Create</string>
+
+    <!-- Live map -->
+    <string name="live_map_title">Live Map</string>
+    <string name="distance">Distance</string>
+    <string name="you_are_here">You are here</string>
+    <string name="no_location">Location unavailable</string>
+    <string name="share_location">Share location</string>
+    <string name="stop_sharing">Stop sharing</string>
+    <string name="members">Members</string>
+    <string name="last_known_location">Last known location</string>
+    <string name="location_sharing_on">Location sharing is ON</string>
+    <string name="location_sharing_off">Location sharing is OFF</string>
+    <string name="offline_map_note">Offline map — shows relative positions of group members, not a street map.</string>
+
+    <!-- Friends / radar -->
+    <string name="friends_title">Friends</string>
+    <string name="nearby_friends">Nearby friends</string>
+    <string name="radar">Friend radar</string>
+    <string name="no_friends_nearby">No friends nearby right now.</string>
+    <string name="distance_away">away</string>
+    <string name="battery_low">Battery low</string>
+    <string name="device_offline">Device offline</string>
+    <string name="find_friend">Find friend</string>
+
+    <!-- Walkie-talkie / calls -->
+    <string name="ptt_title">Walkie-Talkie</string>
+    <string name="ptt_hold">Hold to talk</string>
+    <string name="ptt_release">Release to stop</string>
+    <string name="ptt_talking">Talking…</string>
+    <string name="ptt_idle">Tap and hold to talk</string>
+    <string name="ptt_no_peer">No friend connected — PTT needs a nearby peer on Wi-Fi Direct or hotspot.</string>
+    <string name="call">Call</string>
+    <string name="end_call">End call</string>
+    <string name="mute">Mute</string>
+    <string name="speaker">Speaker</string>
+    <string name="voice_call">Voice call</string>
+    <string name="video_call">Video call</string>
+    <string name="call_unavailable_no_peer">Call unavailable — no peer connected.</string>
+    <string name="video_unavailable">Video call unavailable — connect to a friend on local Wi-Fi first.</string>
+    <string name="call_in_progress">Call in progress</string>
+
+    <!-- SOS -->
+    <string name="sos_title">SOS Emergency</string>
+    <string name="sos_button">SOS</string>
+    <string name="sos_send">Send SOS</string>
+    <string name="sos_cancel">Cancel SOS</string>
+    <string name="sos_sent">SOS sent to your group with your last known location.</string>
+    <string name="sos_cancelled">SOS cancelled.</string>
+    <string name="sos_history">SOS history</string>
+    <string name="sos_emergency_contacts">Emergency contacts</string>
+    <string name="sos_flashlight">Emergency flashlight</string>
+    <string name="sos_alarm">Emergency alarm</string>
+    <string name="sos_vibration">Emergency vibration</string>
+    <string name="sos_last_location">Last known GPS location</string>
+    <string name="sos_confirm_title">Send emergency SOS?</string>
+    <string name="sos_confirm_message">This will alert your group, blink the flashlight, sound the alarm and share your last known location.</string>
+    <string name="sos_no_location">No GPS location available yet — SOS will be sent without location.</string>
+    <string name="sos_active">SOS ACTIVE</string>
+    <string name="sos_tap_to_send">Tap SOS in an emergency</string>
+
+    <!-- Network -->
+    <string name="network_title">Network</string>
+    <string name="wifi_direct">Wi-Fi Direct</string>
+    <string name="ble_discovery">Bluetooth LE discovery</string>
+    <string name="mesh_status">Mesh status</string>
+    <string name="connected">Connected</string>
+    <string name="disconnected">Disconnected</string>
+    <string name="connecting">Connecting…</string>
+    <string name="peers_found">peers found</string>
+    <string name="no_peers">No peers found yet.</string>
+    <string name="start_discovery">Start discovery</string>
+    <string name="stop_discovery">Stop discovery</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="signal">Signal</string>
+    <string name="relay">Relay</string>
+    <string name="mesh_hops">Mesh hops</string>
+    <string name="auto_reconnect">Auto-reconnect</string>
+    <string name="connection_monitor">Connection monitor</string>
+    <string name="network_unavailable">No local network — start Wi-Fi Direct or hotspot discovery.</string>
+    <string name="group_owner">Group owner</string>
+    <string name="client">Client</string>
+
+    <!-- Admin -->
+    <string name="admin_title">Admin Panel</string>
+    <string name="create_group">Create group</string>
+    <string name="delete_group">Delete group</string>
+    <string name="group_name">Group name</string>
+    <string name="add_member">Add member</string>
+    <string name="remove_member">Remove member</string>
+    <string name="make_admin">Make admin</string>
+    <string name="distance_threshold">Distance threshold</string>
+    <string name="sos_config">SOS settings</string>
+    <string name="announcements">Announcements</string>
+    <string name="qr_invite">QR invite</string>
+    <string name="invite_code">Invite code</string>
+    <string name="member_list">Members</string>
+    <string name="admin_dashboard">Admin dashboard</string>
+    <string name="group_settings">Group settings</string>
+    <string name="announcement_text">Announcement text</string>
+    <string name="publish_announcement">Publish</string>
+    <string name="group_created">Group created</string>
+    <string name="group_deleted">Group deleted</string>
+    <string name="announcement_published">Announcement published to the group.</string>
+    <string name="scan_qr">Scan QR to join</string>
+    <string name="only_admins">Only group admins can change this.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="language_title">Language / ভাষা</string>
+    <string name="sound">Sound</string>
+    <string name="vibration">Vibration</string>
+    <string name="bangla_voice">Bangla voice</string>
+    <string name="english_voice">English voice</string>
+    <string name="sound_vibration_rule">At least one of Sound or Vibration must stay ON.</string>
+    <string name="theme">Theme</string>
+    <string name="backup">Backup</string>
+    <string name="export_backup">Export backup</string>
+    <string name="import_backup">Import backup</string>
+    <string name="backup_exported">Backup exported.</string>
+    <string name="backup_imported">Backup imported.</string>
+    <string name="distance_alert_threshold">Distance alert (meters)</string>
+    <string name="notifications">Notifications</string>
+    <string name="about">About BondhuNet</string>
+    <string name="version">Version 1.0</string>
+    <string name="voice_announcements">Voice announcements</string>
+    <string name="alert_sounds">Alert sounds</string>
+
+    <!-- Privacy -->
+    <string name="privacy_title">Privacy &amp; Security</string>
+    <string name="pin_lock">PIN lock</string>
+    <string name="set_pin">Set PIN</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="enter_pin">Enter PIN</string>
+    <string name="pin_wrong">Wrong PIN. Try again.</string>
+    <string name="pin_set">PIN set.</string>
+    <string name="fingerprint_lock">Fingerprint lock</string>
+    <string name="block_list">Blocked users</string>
+    <string name="blocked_users">Blocked</string>
+    <string name="unblock">Unblock</string>
+    <string name="block">Block</string>
+    <string name="location_privacy">Location privacy</string>
+    <string name="temporary_sharing">Temporary location sharing</string>
+    <string name="permissions">Permissions</string>
+    <string name="encryption_note">Messages are encrypted on this device with AES-256-GCM. Location is shared only with your consent.</string>
+    <string name="clear_data">Clear local data</string>
+    <string name="data_cleared">Local data cleared.</string>
+    <string name="app_locked">BondhuNet is locked</string>
+    <string name="unlock_with_pin">Unlock with your PIN or fingerprint.</string>
+
+    <!-- Voice phrases (TTS) -->
+    <string name="voice_friend_right">Your friend is on the right.</string>
+    <string name="voice_friend_left">Your friend is on the left.</string>
+    <string name="voice_friend_ahead">Your friend is ahead.</string>
+    <string name="voice_friend_behind">Your friend is behind you.</string>
+    <string name="voice_friend_far">Your friend is too far away.</string>
+    <string name="voice_wifi_disconnected">Wi-Fi connection disconnected.</string>
+    <string name="voice_friend_reconnected">Your friend is reconnected.</string>
+    <string name="voice_sos_sent">Emergency SOS signal sent.</string>
+
+    <!-- Alerts -->
+    <string name="alert_distance_title">Friend too far</string>
+    <string name="alert_distance_message">%1$s is more than %2$s away.</string>
+    <string name="alert_geofence_enter">entered the safe zone</string>
+    <string name="alert_geofence_exit">left the safe zone</string>
+    <string name="alert_return_group">has returned to the group</string>
+    <string name="alert_battery_low">Battery low</string>
+    <string name="alert_device_offline">went offline</string>
+    <string name="alert_wifi_disconnected">Wi-Fi disconnected</string>
+    <string name="alert_history">Alert history</string>
+
+    <!-- Services -->
+    <string name="location_service_notification_title">BondhuNet is sharing your location</string>
+    <string name="location_service_notification_text">Live location is on. Tap to open BondhuNet.</string>
+    <string name="mesh_service_notification_title">BondhuNet mesh is running</string>
+    <string name="mesh_service_notification_text">Offline messaging and relay are active.</string>
+
+    <!-- Errors -->
+    <string name="error_no_peer">No friend connected nearby.</string>
+    <string name="error_no_network">No local connection. Start discovery from the Network screen.</string>
+    <string name="error_location_permission">Location permission is needed for maps, radar and distance alerts.</string>
+    <string name="error_camera_permission">Camera permission is needed for video calls and QR codes.</string>
+    <string name="error_mic_permission">Microphone permission is needed for voice messages and calls.</string>
+    <string name="error_video_unavailable">Video calling needs two phones on the same local Wi-Fi or hotspot.</string>
+    <string name="error_file_too_large">File is too large to send over the local mesh (max 25 MB).</string>
+</resources>
