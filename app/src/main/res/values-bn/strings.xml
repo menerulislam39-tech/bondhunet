@@ -99,6 +99,15 @@
     <string name="location_sharing_on">লোকেশন শেয়ার চালু আছে</string>
     <string name="location_sharing_off">লোকেশন শেয়ার বন্ধ আছে</string>
     <string name="offline_map_note">অফলাইন ম্যাপ — গ্রুপ সদস্যদের আপেক্ষিক অবস্থান দেখায়, রাস্তার ম্যাপ নয়।</string>
+    <string name="location_permission_rationale">গ্রুপের সাথে লাইভ লোকেশন শেয়ার করতে লোকেশন অনুমতি দরকার।</string>
+    <string name="location_permission_denied">লোকেশন অনুমতি দেওয়া হয়নি — লোকেশন শেয়ার করতে অনুমতি দরকার। অ্যাপ সেটিংস থেকে অনুমতি দিতে পারবেন।</string>
+    <string name="open_settings">সেটিংস খুলুন</string>
+    <string name="background_location_explanation">অ্যাপ ব্যাকগ্রাউন্ডে থাকলেও লোকেশন শেয়ার চালু রাখতে সবসময় লোকেশন অনুমতি দিন।</string>
+    <string name="request_background_location">ব্যাকগ্রাউন্ড লোকেশন অনুমতি দিন</string>
+    <string name="sharing_started">লোকেশন শেয়ার শুরু হয়েছে।</string>
+    <string name="map_range_100m">১০০ মি</string>
+    <string name="map_range_500m">৫০০ মি</string>
+    <string name="map_range_2km">২ কিমি</string>
 
     <!-- Friends / radar -->
     <string name="friends_title">বন্ধুরা</string>

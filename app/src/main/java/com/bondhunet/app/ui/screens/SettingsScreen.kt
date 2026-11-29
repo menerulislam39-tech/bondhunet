@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -172,19 +173,22 @@ private fun Row2Buttons(
     secondSelected: Boolean,
     onSecond: () -> Unit
 ) {
+    // Both buttons are ALWAYS enabled — the selected one is a filled
+    // Button, the other an OutlinedButton. (Disabling the selected one
+    // made the Bangla button untappable when "bn" was the default.)
     androidx.compose.foundation.layout.Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
     ) {
-        Button(
-            onClick = onFirst,
-            modifier = Modifier.weight(1f),
-            enabled = !firstSelected
-        ) { Text(first) }
-        Button(
-            onClick = onSecond,
-            modifier = Modifier.weight(1f),
-            enabled = !secondSelected
-        ) { Text(second) }
+        if (firstSelected) {
+            Button(onClick = onFirst, modifier = Modifier.weight(1f)) { Text(first) }
+        } else {
+            OutlinedButton(onClick = onFirst, modifier = Modifier.weight(1f)) { Text(first) }
+        }
+        if (secondSelected) {
+            Button(onClick = onSecond, modifier = Modifier.weight(1f)) { Text(second) }
+        } else {
+            OutlinedButton(onClick = onSecond, modifier = Modifier.weight(1f)) { Text(second) }
+        }
     }
 }

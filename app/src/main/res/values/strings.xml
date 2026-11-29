@@ -99,6 +99,15 @@
     <string name="location_sharing_on">Location sharing is ON</string>
     <string name="location_sharing_off">Location sharing is OFF</string>
     <string name="offline_map_note">Offline map — shows relative positions of group members, not a street map.</string>
+    <string name="location_permission_rationale">Location permission is needed to share your live location with your group.</string>
+    <string name="location_permission_denied">Location permission denied — location sharing needs permission. You can allow it from app settings.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="background_location_explanation">Allow location all the time so sharing keeps working when the app is in the background.</string>
+    <string name="request_background_location">Allow background location</string>
+    <string name="sharing_started">Location sharing started.</string>
+    <string name="map_range_100m">100 m</string>
+    <string name="map_range_500m">500 m</string>
+    <string name="map_range_2km">2 km</string>
 
     <!-- Friends / radar -->
     <string name="friends_title">Friends</string>

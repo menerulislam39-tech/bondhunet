@@ -4,12 +4,14 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
 import com.bondhunet.app.data.AppPreferences
 import com.bondhunet.app.network.MeshService
+import com.bondhunet.app.security.PermissionHelper
 import com.bondhunet.app.ui.components.LockScreen
 import com.bondhunet.app.ui.navigation.BondhuNetNavHost
 import com.bondhunet.app.ui.theme.BondhuNetTheme
@@ -38,6 +40,20 @@ class MainActivity : FragmentActivity() {
         app = application as BondhuNetApp
         prefs = app.prefs
         unlocked = !app.pinLock.isLockEnabled
+
+        // Ask for runtime permissions once, on first launch (location,
+        // notifications, mic, camera, Bluetooth, media). Background
+        // location is deliberately NOT in this batch — Android requires it
+        // to be requested separately, only after fine location is granted
+        // (see LiveMapScreen). The result is ignored here; the user can
+        // grant missing permissions later from the Privacy screen.
+        if (!prefs.permissionsAsked) {
+            val permissionLauncher = registerForActivityResult(
+                ActivityResultContracts.RequestMultiplePermissions()
+            ) { /* no-op */ }
+            permissionLauncher.launch(PermissionHelper.allRuntimePermissions())
+            prefs.permissionsAsked = true
+        }
 
         // Offline mesh transport runs while the app is alive.
         MeshService.start(this)
