@@ -238,18 +238,17 @@ fun LiveMapScreen(app: BondhuNetApp) {
                         radius = 12f,
                         center = pos
                     )
-                    // Member name next to the dot (guarded: native canvas
-                    // may be unavailable on non-Android renderers).
-                    runCatching {
-                        drawContext.canvas.nativeCanvas.drawText(
+                    // Member name next to the dot.
+                    drawIntoCanvas { canvas ->
+                        canvas.nativeCanvas.drawText(
                             member.displayName, pos.x + 16f, pos.y + 10f, labelPaint
                         )
                     }
                 }
             }
             // Range labels on the rings.
-            runCatching {
-                val native = drawContext.canvas.nativeCanvas
+            drawIntoCanvas { canvas ->
+                val native = canvas.nativeCanvas
                 native.drawText(
                     GeoMath.formatDistance(selectedRange.toDouble()),
                     center.x + 6f, center.y - fullRadius + 32f, labelPaint
