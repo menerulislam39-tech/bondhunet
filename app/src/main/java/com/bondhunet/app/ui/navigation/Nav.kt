@@ -32,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -112,8 +113,8 @@ fun BondhuNetNavHost(app: BondhuNetApp, onLanguageChanged: (String) -> Unit) {
                     text = stringResource(R.string.app_name),
                     style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(
-                        horizontal = androidx.compose.ui.unit.dp(16),
-                        vertical = androidx.compose.ui.unit.dp(16)
+                        horizontal = 16.dp,
+                        vertical = 16.dp
                     )
                 )
                 allNavItems.forEach { item ->

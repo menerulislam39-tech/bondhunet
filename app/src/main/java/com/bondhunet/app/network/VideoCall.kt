@@ -107,7 +107,8 @@ class VideoCall(private val context: Context) {
                 frameThreadRunning = true
                 val capture = imageCapture
                 while (frameThreadRunning && !socket.isClosed && capture != null) {
-                    val bitmap = captureFrame(capture) ?: run {
+                    val bitmap = captureFrame(capture)
+                    if (bitmap == null) {
                         Thread.sleep(200)
                         continue
                     }

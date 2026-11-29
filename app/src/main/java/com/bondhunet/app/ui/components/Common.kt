@@ -134,13 +134,15 @@ fun LockScreen(app: BondhuNetApp, activity: FragmentActivity, onUnlocked: () -> 
         ) {
             Text(stringResource(R.string.ok))
         }
+        val appName = stringResource(R.string.app_name)
+        val unlockHint = stringResource(R.string.unlock_with_pin)
         if (app.pinLock.biometricEnabled && BiometricHelper.canAuthenticate(activity)) {
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = {
                 BiometricHelper.prompt(
                     activity = activity,
-                    title = stringResource(R.string.app_name),
-                    subtitle = stringResource(R.string.unlock_with_pin),
+                    title = appName,
+                    subtitle = unlockHint,
                     onSuccess = onUnlocked,
                     onError = { error = true }
                 )

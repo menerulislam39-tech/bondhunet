@@ -77,6 +77,9 @@ dependencies {
     // EncryptedSharedPreferences (key storage for AES-GCM)
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
+    // Biometric (fingerprint/face unlock via BiometricPrompt)
+    implementation("androidx.biometric:biometric:1.1.0")
+
     // Location
     implementation("com.google.android.gms:play-services-location:21.3.0")
 
