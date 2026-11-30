@@ -129,7 +129,7 @@
     <string name="settings_map_mesh_progress">Coming from mesh: %1$d/%2$d chunks</string>
     <string name="settings_map_failed">Download failed — try again.</string>
     <string name="settings_map_default_note">Rajshahi district is the default map — small file, only your area. Whole Bangladesh is listed last for those who want it.</string>
-    <string name="map_focus_info">Shared location %.5f, %.5f — %s from you</string>
+    <string name="map_focus_info">Shared location %1$.5f, %2$.5f — %3$s from you</string>
     <string name="chat_share_location">Share my location</string>
     <string name="chat_location_shared">Shared location</string>
     <string name="chat_location_open_map">Open in map</string>

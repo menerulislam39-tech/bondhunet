@@ -129,7 +129,7 @@
     <string name="settings_map_mesh_progress">মেশ থেকে আসছে: %1$d/%2$d অংশ</string>
     <string name="settings_map_failed">ডাউনলোড হয়নি — আবার চেষ্টা করো।</string>
     <string name="settings_map_default_note">রাজশাহী জেলা ডিফল্ট ম্যাপ — ছোট ফাইল, শুধু তোমার এলাকা। পুরো বাংলাদেশ তালিকার শেষে আছে, যারা চায় তাদের জন্য।</string>
-    <string name="map_focus_info">শেয়ার করা লোকেশন %.5f, %.5f — আপনার থেকে %s</string>
+    <string name="map_focus_info">শেয়ার করা লোকেশন %1$.5f, %2$.5f — আপনার থেকে %3$s</string>
     <string name="chat_share_location">আমার লোকেশন শেয়ার করো</string>
     <string name="chat_location_shared">লোকেশন শেয়ার করা হয়েছে</string>
     <string name="chat_location_open_map">ম্যাপে দেখো</string>
