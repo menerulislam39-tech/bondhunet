@@ -73,6 +73,26 @@ class LocationTracker(context: Context) {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
+    /**
+     * v1.3b: seed the fix from the cached last-known location right away,
+     * without waiting for a fresh GPS fix (Google Maps does the same —
+     * the blue dot shows instantly, then live updates refine it).
+     * No-op without permission, or when a fix already exists.
+     */
+    @SuppressLint("MissingPermission")
+    fun seedLastKnown() {
+        if (!hasPermission() || _fix.value != null) return
+        fused.lastLocation.addOnSuccessListener { loc: Location? ->
+            if (loc != null && _fix.value == null) {
+                _fix.value = GpsFix(
+                    loc.latitude, loc.longitude, loc.accuracy,
+                    if (loc.hasBearing()) loc.bearing else 0f,
+                    if (loc.hasSpeed()) loc.speed else 0f, loc.time
+                )
+            }
+        }
+    }
+
     @SuppressLint("MissingPermission")
     fun start() {
         if (tracking || !hasPermission()) return

@@ -151,11 +151,21 @@ class MapPackManager(private val context: Context) {
     // ------------------------------------------------------------------
 
     fun startDownload(areaId: String) {
-        if (downloadRunning) return
         val area = MapPack.areaById(areaId) ?: return
+        startDownloadArea(area)
+    }
+
+    /**
+     * v1.3b: download a pack built from a [MapPack.MapArea] directly —
+     * used for the "20 km around me" pack, which is not in
+     * [MapPack.AREAS]. Shares the exact same download path as
+     * [startDownload].
+     */
+    fun startDownloadArea(area: MapPack.MapArea) {
+        if (downloadRunning) return
         downloadCancelled = false
         downloadRunning = true
-        _downloadState.value = DownloadState.Downloading(areaId, 0, MapPack.tileCount(area), 0, Source.ONLINE)
+        _downloadState.value = DownloadState.Downloading(area.id, 0, MapPack.tileCount(area), 0, Source.ONLINE)
         thread(name = "mappack-download", isDaemon = true) {
             try {
                 downloadPack(area)
@@ -167,7 +177,7 @@ class MapPackManager(private val context: Context) {
             } catch (e: Exception) {
                 if (!downloadCancelled) {
                     _downloadState.value =
-                        DownloadState.Failed(areaId, e.message ?: "download failed")
+                        DownloadState.Failed(area.id, e.message ?: "download failed")
                 }
             } finally {
                 downloadRunning = false

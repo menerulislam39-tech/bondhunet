@@ -4,6 +4,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.sin
 
@@ -84,6 +85,28 @@ object MapPack {
 
     /** The default / first pack: Rajshahi district. */
     const val DEFAULT_AREA_ID = "rajshahi-district"
+
+    /**
+     * v1.3b: a pack for 20 km around the user's own position. The bbox is
+     * the fix ± 20 km (1° latitude ≈ 111.32 km; longitude degrees shrink
+     * with cos(latitude)). Not in [AREAS] — it is built on demand from a
+     * live fix, so its bounds are never fixed. At maxZoom 15 it is
+     * ~1,700 tiles, ~20 MB.
+     */
+    fun aroundMeArea(lat: Double, lon: Double): MapArea {
+        val dLat = 20.0 / 111.32
+        val dLon = 20.0 / (111.32 * cos(Math.toRadians(lat)))
+        return MapArea(
+            id = "around-me",
+            nameEn = "20 km around me",
+            nameBn = "আমার আশেপাশে ২০ কিমি",
+            minLon = (lon - dLon).coerceIn(-180.0, 180.0),
+            minLat = (lat - dLat).coerceIn(-85.0, 85.0),
+            maxLon = (lon + dLon).coerceIn(-180.0, 180.0),
+            maxLat = (lat + dLat).coerceIn(-85.0, 85.0),
+            maxZoom = 15
+        )
+    }
 
     val WHOLE_BANGLADESH_ID = "bd"
 

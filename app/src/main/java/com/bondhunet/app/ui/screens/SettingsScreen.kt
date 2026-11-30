@@ -15,6 +15,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +58,14 @@ fun SettingsScreen(app: BondhuNetApp, onLanguageChanged: (String) -> Unit) {
     val packState by app.mapPackManager.downloadState.collectAsState()
     val meshProgress by app.mapPackManager.meshProgress.collectAsState()
     val availableFromPeer by app.mapPackManager.availableFromPeer.collectAsState()
+    // v1.3b: "20 km around me" needs a fix — seed the cached one so the
+    // button is usable without opening the Live Map first.
+    val myFix by app.locationTracker.fix.collectAsState()
+    LaunchedEffect(Unit) {
+        if (app.locationTracker.hasPermission()) {
+            app.locationTracker.seedLastKnown()
+        }
+    }
 
     LazyColumn(Modifier.fillMaxSize()) {
         item {
@@ -224,6 +233,26 @@ fun SettingsScreen(app: BondhuNetApp, onLanguageChanged: (String) -> Unit) {
                 onClick = { app.mapPackManager.startDownload(selectedArea) },
                 modifier = Modifier.fillMaxWidth().padding(16.dp)
             ) { Text(stringResource(R.string.settings_map_download)) }
+            // v1.3b: "20 km around me" — a pack built from the current
+            // GPS fix. Enabled only when a fix exists; otherwise the
+            // hint below says to turn location on first.
+            Button(
+                onClick = {
+                    val f = myFix ?: return@Button
+                    app.mapPackManager.startDownloadArea(
+                        MapPack.aroundMeArea(f.latitude, f.longitude)
+                    )
+                },
+                enabled = myFix != null,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+            ) { Text(stringResource(R.string.around_me_20km)) }
+            if (myFix == null) {
+                Text(
+                    stringResource(R.string.around_me_needs_location),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+            }
         }
         item {
             SectionTitle(stringResource(R.string.theme))
@@ -360,6 +389,10 @@ private fun Row2Buttons(
 
 /** Area name in the current UI language, falling back to the area id. */
 private fun areaDisplayName(areaId: String): String {
+    // v1.3b: "around-me" is built on demand, not in AREAS.
+    if (areaId == "around-me") {
+        return if (Locale.getDefault().language == "bn") "আমার আশেপাশে ২০ কিমি" else "20 km around me"
+    }
     val area = MapPack.areaById(areaId) ?: return areaId
     return if (Locale.getDefault().language == "bn") area.nameBn else area.nameEn
 }

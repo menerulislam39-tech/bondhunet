@@ -84,6 +84,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -224,6 +225,10 @@ fun LiveMapScreen(
                     )
                 )
             } else {
+                // v1.3b: show the cached last-known location at once
+                // (Google Maps does the same) — the blue dot and the
+                // camera appear instantly; live GPS refines it after.
+                app.locationTracker.seedLastKnown()
                 checkGpsOn()
             }
         }
@@ -284,36 +289,62 @@ fun LiveMapScreen(
             )
         }
         if (packInfo != null) {
-            // Real offline street map. key() recreates the MapView when a
-            // newer pack version lands, so the new tiles are picked up —
-            // and when the label fonts land (mapStyleNonce), so street
-            // names appear without reopening the screen.
-            key(packInfo.version, mapStyleNonce) {
-                OfflineMapView(
-                    mbtilesPath = app.mapPackManager.packFile(packInfo.areaId).absolutePath,
-                    members = members,
-                    lastPoints = lastPoints,
-                    fix = fix,
-                    selectedRange = selectedRange,
-                    focusLat = focusLat,
-                    focusLon = focusLon,
-                    onRequestLocation = {
-                        if (app.locationTracker.hasPermission()) {
-                            checkGpsOn()
-                        } else {
-                            locationPermissionLauncher.launch(
-                                arrayOf(
-                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
+            // v1.3b: a pack that is missing or empty would render a blank
+            // map with no error at all — check the file first and say so
+            // plainly, with a one-tap re-download.
+            val packFile = app.mapPackManager.packFile(packInfo.areaId)
+            val packValid = packFile.exists() && packFile.length() > 0
+            if (packValid) {
+                // Real offline street map. key() recreates the MapView when a
+                // newer pack version lands, so the new tiles are picked up —
+                // and when the label fonts land (mapStyleNonce), so street
+                // names appear without reopening the screen.
+                key(packInfo.version, mapStyleNonce) {
+                    OfflineMapView(
+                        mbtilesPath = packFile.absolutePath,
+                        members = members,
+                        lastPoints = lastPoints,
+                        fix = fix,
+                        selectedRange = selectedRange,
+                        focusLat = focusLat,
+                        focusLon = focusLon,
+                        onRequestLocation = {
+                            if (app.locationTracker.hasPermission()) {
+                                checkGpsOn()
+                            } else {
+                                locationPermissionLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    )
                                 )
-                            )
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(320.dp)
-                        .padding(16.dp)
-                )
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(320.dp)
+                            .padding(16.dp)
+                    )
+                }
+            } else {
+                Card(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(
+                            stringResource(R.string.map_pack_broken),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Button(
+                            onClick = {
+                                app.mapPackManager.startDownload(
+                                    packInfo?.areaId ?: MapPack.DEFAULT_AREA_ID
+                                )
+                            },
+                            modifier = Modifier.padding(top = 8.dp)
+                        ) { Text(stringResource(R.string.map_pack_redownload)) }
+                    }
+                }
             }
         } else {
             // Map canvas: 320dp tall. Honest fallback — relative positions
@@ -423,7 +454,9 @@ fun LiveMapScreen(
         }
         if (packInfo != null) {
             val area = MapPack.areaById(packInfo.areaId)
-            val areaName = if (Locale.getDefault().language == "bn") {
+            val areaName = if (packInfo.areaId == "around-me") {
+                stringResource(R.string.around_me_20km)
+            } else if (Locale.getDefault().language == "bn") {
                 area?.nameBn
             } else {
                 area?.nameEn
@@ -600,6 +633,24 @@ private fun OfflineMapView(
     var centeredFix by remember { mutableStateOf<GpsFix?>(null) }
     var mapView by remember { mutableStateOf<MapView?>(null) }
     var focused by remember { mutableStateOf(false) }
+    // v1.3b: 3D view — camera tilted 60° so buildings and roads read
+    // in perspective, like Google Maps' 3D view.
+    var is3d by remember { mutableStateOf(false) }
+
+    // Moves the camera while keeping the current 3D tilt — the plain
+    // newLatLngZoom calls used to reset the tilt to 0 on every move.
+    fun moveCamera(map: MapLibreMap, target: LatLng, zoom: Double, durationMs: Int) {
+        map.easeCamera(
+            CameraUpdateFactory.newCameraPosition(
+                CameraPosition.Builder()
+                    .target(target)
+                    .zoom(zoom)
+                    .tilt(if (is3d) 60.0 else 0.0)
+                    .build()
+            ),
+            durationMs
+        )
+    }
 
     Box(modifier) {
         AndroidView(
@@ -621,30 +672,57 @@ private fun OfflineMapView(
             },
             modifier = Modifier.fillMaxSize()
         )
-        // "Where am I" button (v1.3a): centres the map on our own GPS fix
-        // right away; with no fix yet it starts the location flow.
-        FloatingActionButton(
-            onClick = {
-                val f = fix
-                if (f != null) {
-                    maplibreMap?.easeCamera(
-                        CameraUpdateFactory.newLatLngZoom(
-                            LatLng(f.latitude, f.longitude), 15.0
+        // v1.3b: 3D toggle above the "Where am I" button — tilts the
+        // camera to 60° (Google-Maps-like 3D) and back to flat.
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.End
+        ) {
+            FloatingActionButton(
+                onClick = {
+                    is3d = !is3d
+                    val map = maplibreMap ?: return@FloatingActionButton
+                    val target = map.cameraPosition.target ?: RAJSHAHI_LATLNG
+                    val zoom = map.cameraPosition.zoom
+                    map.easeCamera(
+                        CameraUpdateFactory.newCameraPosition(
+                            CameraPosition.Builder()
+                                .target(target)
+                                .zoom(zoom)
+                                .tilt(if (is3d) 60.0 else 0.0)
+                                .build()
                         ),
                         800
                     )
-                } else {
-                    onRequestLocation()
                 }
-            },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(12.dp)
-        ) {
-            Icon(
-                Icons.Default.MyLocation,
-                contentDescription = stringResource(R.string.my_location)
-            )
+            ) {
+                Text(
+                    "3D",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (is3d) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurface
+                )
+            }
+            // "Where am I" button (v1.3a): centres the map on our own GPS fix
+            // right away; with no fix yet it starts the location flow.
+            FloatingActionButton(
+                onClick = {
+                    val f = fix
+                    if (f != null) {
+                        maplibreMap?.let { moveCamera(it, LatLng(f.latitude, f.longitude), 15.0, 800) }
+                    } else {
+                        onRequestLocation()
+                    }
+                }
+            ) {
+                Icon(
+                    Icons.Default.MyLocation,
+                    contentDescription = stringResource(R.string.my_location)
+                )
+            }
         }
     }
 
@@ -688,10 +766,7 @@ private fun OfflineMapView(
         if (loadedStyle == null) return@LaunchedEffect
         if (focusLat != null && focusLon != null && !focused) {
             focused = true
-            map.easeCamera(
-                CameraUpdateFactory.newLatLngZoom(LatLng(focusLat, focusLon), 15.0),
-                1000
-            )
+            moveCamera(map, LatLng(focusLat, focusLon), 15.0, 1000)
         }
     }
     LaunchedEffect(loadedStyle, fix) {
@@ -705,30 +780,23 @@ private fun OfflineMapView(
             GeoMath.distanceMeters(last.latitude, last.longitude, f.latitude, f.longitude) > 100
         if (moved) {
             centeredFix = f
-            map.easeCamera(
-                CameraUpdateFactory.newLatLngZoom(
-                    LatLng(f.latitude, f.longitude), zoomForRange(selectedRange)
-                ),
-                1000
-            )
+            moveCamera(map, LatLng(f.latitude, f.longitude), zoomForRange(selectedRange), 1000)
         }
     }
     // Range chip tap -> re-zoom on the focus point, else own fix,
-    // else Rajshahi (the default pack area).
+    // else Rajshahi (the default pack area). v1.3b: with no fix yet the
+    // whole district shows at zoom 12 — not zoom 16 on an empty spot.
     LaunchedEffect(selectedRange, loadedStyle) {
         val map = maplibreMap ?: return@LaunchedEffect
         if (loadedStyle == null) return@LaunchedEffect
         val f = fix
-        val target = if (focusLat != null && focusLon != null) {
-            LatLng(focusLat, focusLon)
+        val (target, zoom) = if (focusLat != null && focusLon != null) {
+            LatLng(focusLat, focusLon) to zoomForRange(selectedRange)
         } else if (f != null) {
-            LatLng(f.latitude, f.longitude)
+            LatLng(f.latitude, f.longitude) to zoomForRange(selectedRange)
         } else {
-            RAJSHAHI_LATLNG
+            RAJSHAHI_LATLNG to 12.0
         }
-        map.easeCamera(
-            CameraUpdateFactory.newLatLngZoom(target, zoomForRange(selectedRange)),
-            800
-        )
+        moveCamera(map, target, zoom, 800)
     }
 }

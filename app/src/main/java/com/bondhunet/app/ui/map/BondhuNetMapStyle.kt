@@ -1,5 +1,6 @@
 package com.bondhunet.app.ui.map
 
+import android.util.Log
 import com.bondhunet.app.data.LocationPoint
 import com.bondhunet.app.data.Member
 import org.maplibre.android.maps.Style
@@ -47,10 +48,15 @@ import org.maplibre.geojson.Point
  * The empty base style, with the local glyphs + sprite wired in when the
  * bundled assets are ready. Without them the JSON is identical to the
  * old glyph-less style, so the map still loads.
+ *
+ * v1.3b: the JSON itself carries the dark background layer, so the map
+ * is never blank cream even if the tile source below fails to load —
+ * before, an aborted style left ZERO layers and a blank beige screen.
  */
 fun minimalStyleJson(paths: MapStyleAssetPaths?): String {
     return buildString {
-        append("{\"version\":8,\"name\":\"BondhuNet Offline\",\"sources\":{},\"layers\":[]")
+        append("{\"version\":8,\"name\":\"BondhuNet Offline\",\"sources\":{},")
+        append("\"layers\":[{\"id\":\"background\",\"type\":\"background\",\"paint\":{\"background-color\":\"#0B0F14\"}}]")
         if (paths != null) {
             append(",\"glyphs\":\"${paths.glyphsUrl}\"")
             append(",\"sprite\":\"${paths.spriteUrl}\"")
@@ -60,8 +66,20 @@ fun minimalStyleJson(paths: MapStyleAssetPaths?): String {
 }
 
 fun buildMapStyle(style: Style, mbtilesPath: String) {
-    style.addSource(VectorSource("bd", "mbtiles://$mbtilesPath"))
-    style.addLayer(BackgroundLayer("background").withProperties(backgroundColor("#0B0F14")))
+    // v1.3b: one bad source must not kill the whole style — if the pack
+    // file is missing/empty/corrupt, keep the dark JSON background and
+    // log the failure instead of aborting with zero layers.
+    try {
+        style.addSource(VectorSource("bd", "mbtiles://$mbtilesPath"))
+    } catch (e: Exception) {
+        Log.e("BondhuNetMapStyle", "Failed to add mbtiles source: $mbtilesPath", e)
+        return
+    }
+    // The JSON base style already has a "background" layer (v1.3b) —
+    // adding it again would throw, so only add it when it is missing.
+    if (style.getLayer("background") == null) {
+        style.addLayer(BackgroundLayer("background").withProperties(backgroundColor("#0B0F14")))
+    }
     style.addLayer(
         FillLayer("water", "bd").withSourceLayer("water")
             .withProperties(fillColor("#12283D"))
