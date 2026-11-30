@@ -72,7 +72,7 @@ import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.style.Style
+import org.maplibre.android.maps.Style
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -191,10 +191,13 @@ fun LiveMapScreen(
             }
         }
         if (focusLat != null && focusLon != null) {
-            val distText = if (fix != null) {
+            // `fix` is a delegated property (collectAsState), so Kotlin
+            // cannot smart-cast it after a null check — capture it first.
+            val currentFix = fix
+            val distText = if (currentFix != null) {
                 GeoMath.formatDistance(
                     GeoMath.distanceMeters(
-                        fix.latitude, fix.longitude, focusLat, focusLon
+                        currentFix.latitude, currentFix.longitude, focusLat, focusLon
                     )
                 )
             } else {

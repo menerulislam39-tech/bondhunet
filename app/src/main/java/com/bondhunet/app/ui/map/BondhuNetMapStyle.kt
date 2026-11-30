@@ -2,11 +2,11 @@ package com.bondhunet.app.ui.map
 
 import com.bondhunet.app.data.LocationPoint
 import com.bondhunet.app.data.Member
-import org.maplibre.android.style.Style
+import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.BackgroundLayer
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
-import org.maplibre.android.style.layers.Filter
+import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PropertyFactory.backgroundColor
 import org.maplibre.android.style.layers.PropertyFactory.circleColor
@@ -57,21 +57,26 @@ fun buildMapStyle(style: Style, mbtilesPath: String) {
     )
     style.addLayer(
         FillLayer("landuse-park", "bd").withSourceLayer("landuse")
-            .withFilter(Filter.eq("class", "park"))
+            .withFilter(Expression.eq(Expression.get("class"), "park"))
             .withProperties(fillColor("#12291C"))
     )
     style.addLayer(
         LineLayer("roads-major", "bd").withSourceLayer("transportation")
-            .withFilter(Filter.inExpression("class", "motorway", "trunk", "primary"))
+            .withFilter(Expression.in(Expression.get("class"), Expression.literal(arrayOf("motorway", "trunk", "primary"))))
             .withProperties(lineColor("#5A6B80"), lineWidth(2.5f))
     )
     style.addLayer(
         LineLayer("roads-minor", "bd").withSourceLayer("transportation")
             .withFilter(
-                Filter.inExpression(
-                    "class", "secondary", "tertiary", "minor", "service",
-                    "track", "path", "residential", "unclassified",
-                    "living_street", "pedestrian"
+                Expression.in(
+                    Expression.get("class"),
+                    Expression.literal(
+                        arrayOf(
+                            "secondary", "tertiary", "minor", "service",
+                            "track", "path", "residential", "unclassified",
+                            "living_street", "pedestrian"
+                        )
+                    )
                 )
             )
             .withProperties(lineColor("#33404F"), lineWidth(1.2f))
@@ -87,7 +92,7 @@ fun buildMapStyle(style: Style, mbtilesPath: String) {
     style.addSource(GeoJsonSource("members", FeatureCollection.fromFeatures(emptyList())))
     style.addLayer(
         CircleLayer("members-online", "members")
-            .withFilter(Filter.eq("online", true))
+            .withFilter(Expression.eq(Expression.get("online"), true))
             .withProperties(
                 circleColor("#00C853"), circleRadius(8f),
                 circleStrokeColor("#FFFFFF"), circleStrokeWidth(1.5f)
@@ -95,7 +100,7 @@ fun buildMapStyle(style: Style, mbtilesPath: String) {
     )
     style.addLayer(
         CircleLayer("members-offline", "members")
-            .withFilter(Filter.eq("online", false))
+            .withFilter(Expression.eq(Expression.get("online"), false))
             .withProperties(
                 circleColor("#E53935"), circleRadius(8f),
                 circleStrokeColor("#FFFFFF"), circleStrokeWidth(1.5f)

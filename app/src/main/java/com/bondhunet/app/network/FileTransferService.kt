@@ -210,7 +210,7 @@ class FileTransferService : MeshService.Listener {
         val tmp = File(session.destFile.absolutePath + ".tmp")
         try {
             RandomAccessFile(tmp, "rw").use { it.setLength(manifest.sizeBytes) }
-            while (session.nextIndex < session.chunkCount) {
+            while (session.nextIndex < session.manifest.chunkCount) {
                 if (fetchAborted || fetch !== session) return
                 requestChunk(session, session.nextIndex)
                 // Wait for the chunk, polling so a notify missed in the
@@ -234,12 +234,12 @@ class FileTransferService : MeshService.Listener {
                     session.retries = 0
                     setProgress(
                         manifest.fileId,
-                        session.received.count { it }, session.chunkCount
+                        session.received.count { it }, session.manifest.chunkCount
                     )
                     listeners.forEach {
                         it.onFileProgress(
                             manifest.fileId,
-                            session.received.count { it }, session.chunkCount
+                            session.received.count { it }, session.manifest.chunkCount
                         )
                     }
                     // Throttle: small gap between chunks, low priority.
@@ -365,7 +365,7 @@ class FileTransferService : MeshService.Listener {
         val fileId = json.optString("fileId")
         val chunkIndex = json.optInt("chunkIndex", -1)
         if (fileId != session.manifest.fileId) return
-        if (chunkIndex < 0 || chunkIndex >= session.chunkCount) return
+        if (chunkIndex < 0 || chunkIndex >= session.manifest.chunkCount) return
         if (session.received[chunkIndex]) return // duplicate (several holders answered)
         val bytes = try {
             Base64.decode(json.optString("dataBase64"), Base64.DEFAULT)
