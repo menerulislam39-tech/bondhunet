@@ -62,13 +62,13 @@ fun buildMapStyle(style: Style, mbtilesPath: String) {
     )
     style.addLayer(
         LineLayer("roads-major", "bd").withSourceLayer("transportation")
-            .withFilter(Expression.in(Expression.get("class"), Expression.literal(arrayOf("motorway", "trunk", "primary"))))
+            .withFilter(Expression.`in`(Expression.get("class"), Expression.literal(arrayOf("motorway", "trunk", "primary"))))
             .withProperties(lineColor("#5A6B80"), lineWidth(2.5f))
     )
     style.addLayer(
         LineLayer("roads-minor", "bd").withSourceLayer("transportation")
             .withFilter(
-                Expression.in(
+                Expression.`in`(
                     Expression.get("class"),
                     Expression.literal(
                         arrayOf(
