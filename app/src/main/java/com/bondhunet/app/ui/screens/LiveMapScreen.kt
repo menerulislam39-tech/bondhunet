@@ -68,8 +68,8 @@ import com.bondhunet.app.ui.map.updateOwnPosition
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.maplibre.android.MapLibre
-import org.maplibre.android.MapView
-import org.maplibre.android.MapLibreMap
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.style.Style
