@@ -91,6 +91,9 @@
     <string name="live_map_title">Live Map</string>
     <string name="distance">Distance</string>
     <string name="you_are_here">You are here</string>
+    <string name="my_location">Where am I</string>
+    <string name="gps_turn_on">Turn on location</string>
+    <string name="gps_off_hint">GPS is off — turn it on to see where you are on the map.</string>
     <string name="no_location">Location unavailable</string>
     <string name="share_location">Share location</string>
     <string name="stop_sharing">Stop sharing</string>

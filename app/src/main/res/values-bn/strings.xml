@@ -91,6 +91,9 @@
     <string name="live_map_title">লাইভ ম্যাপ</string>
     <string name="distance">দূরত্ব</string>
     <string name="you_are_here">আপনি এখানে</string>
+    <string name="my_location">আমি এখানে কোথায়</string>
+    <string name="gps_turn_on">লোকেশন চালু করো</string>
+    <string name="gps_off_hint">GPS বন্ধ আছে — ম্যাপে নিজের অবস্থান দেখতে GPS চালু করো।</string>
     <string name="no_location">লোকেশন পাওয়া যায়নি</string>
     <string name="share_location">লোকেশন শেয়ার করুন</string>
     <string name="stop_sharing">শেয়ার বন্ধ করুন</string>

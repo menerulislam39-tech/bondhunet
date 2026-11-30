@@ -3,6 +3,7 @@ package com.bondhunet.app.data
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import com.bondhunet.app.network.FileManifest
+import com.bondhunet.app.ui.map.downloadMapStyleAssets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +16,10 @@ import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
 
 /**
@@ -154,6 +159,11 @@ class MapPackManager(private val context: Context) {
         thread(name = "mappack-download", isDaemon = true) {
             try {
                 downloadPack(area)
+                // v1.3a: the pack is useless without labels — fetch the
+                // label fonts + icons now that we are online anyway.
+                // Best-effort: a failure here leaves the map working,
+                // just without street names until the next online moment.
+                downloadMapStyleAssets(context)
             } catch (e: Exception) {
                 if (!downloadCancelled) {
                     _downloadState.value =
@@ -184,42 +194,72 @@ class MapPackManager(private val context: Context) {
             createTablesIfNeeded(db)
             val existing = existingTiles(db)
             val tiles = MapPack.allTiles(area)
-            var tilesDone = existing.size
-            var bytesDone = 0L
-            var sinceFlush = 0
-            db.beginTransaction()
+            // v1.3a: fetch 8 tiles at once instead of one-by-one. A 1,889-tile
+            // pack took many minutes sequentially (one HTTP round-trip per
+            // tile); in parallel it is several times faster. Fetchers only
+            // download (a fresh connection per tile is thread-safe); this
+            // thread alone writes to SQLite, draining a queue in batches.
+            // Tiles already present are skipped, so a cancelled or failed
+            // download still resumes where it stopped.
+            val missing = tiles.filter { tile ->
+                !existing.contains("${tile.z}/${tile.x}/${tile.y}")
+            }
+            val fetchedQueue = ConcurrentLinkedQueue<Pair<MapPack.Tile, ByteArray>>()
+            val tilesDone = AtomicInteger(existing.size)
+            val bytesDone = AtomicLong(0L)
+            val pool = Executors.newFixedThreadPool(8)
             try {
-                for ((index, tile) in tiles.withIndex()) {
-                    if (downloadCancelled) {
-                        db.endTransaction()
-                        _downloadState.value = DownloadState.Idle
-                        return
-                    }
-                    val key = "${tile.z}/${tile.x}/${tile.y}"
-                    if (existing.contains(key)) continue
-                    val bytes = downloadTileWithRetry(template, tile) ?: continue
-                    insertTile(db, tile, bytes)
-                    tilesDone++
-                    bytesDone += bytes.size
-                    sinceFlush++
-                    if (sinceFlush >= 50 || index == tiles.lastIndex) {
-                        db.setTransactionSuccessful()
-                        db.endTransaction()
-                        db.beginTransaction()
-                        sinceFlush = 0
-                    }
-                    if (tilesDone % 25 == 0 || index == tiles.lastIndex) {
-                        _downloadState.value = DownloadState.Downloading(
-                            area.id, tilesDone, tiles.size, bytesDone, Source.ONLINE
-                        )
+                val futures = missing.map { tile ->
+                    pool.submit {
+                        if (downloadCancelled) return@submit
+                        val bytes = downloadTileWithRetry(template, tile) ?: return@submit
+                        fetchedQueue.add(tile to bytes)
+                        val done = tilesDone.incrementAndGet()
+                        val totalBytes = bytesDone.addAndGet(bytes.size.toLong())
+                        if (done % 25 == 0) {
+                            _downloadState.value = DownloadState.Downloading(
+                                area.id, done, tiles.size, totalBytes, Source.ONLINE
+                            )
+                        }
                     }
                 }
-                db.setTransactionSuccessful()
-            } finally {
+                var inserted = 0
+                var sinceFlush = 0
+                db.beginTransaction()
                 try {
-                    db.endTransaction()
-                } catch (_: Exception) {
+                    while (inserted < missing.size) {
+                        if (downloadCancelled) {
+                            db.endTransaction()
+                            _downloadState.value = DownloadState.Idle
+                            return
+                        }
+                        val item = fetchedQueue.poll()
+                        if (item == null) {
+                            // Nothing fetched yet — stop only when every
+                            // fetcher is done (failed tiles are skipped,
+                            // exactly like the old sequential loop).
+                            if (futures.all { it.isDone }) break
+                            Thread.sleep(25)
+                            continue
+                        }
+                        insertTile(db, item.first, item.second)
+                        inserted++
+                        if (++sinceFlush >= 50) {
+                            db.setTransactionSuccessful()
+                            db.endTransaction()
+                            db.beginTransaction()
+                            sinceFlush = 0
+                        }
+                    }
+                    db.setTransactionSuccessful()
+                } finally {
+                    try {
+                        db.endTransaction()
+                    } catch (_: Exception) {
+                    }
                 }
+            } finally {
+                pool.shutdownNow()
             }
             writeMetadata(db, area, version)
             db.close()
